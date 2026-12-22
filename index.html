@@ -3755,7 +3755,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     <div class="lp-steps">
       <div class="lp-step rf-reveal"><div class="lp-step-num">01</div><div class="lp-step-title">Create Your Account</div><p class="lp-step-body">Sign up in under 60 seconds. No credit card required to start. Browse the lobby and watch live tables for free.</p></div>
       <div class="lp-step-arrow rf-reveal">→</div>
-      <div class="lp-step rf-reveal rf-d1"><div class="lp-step-num">02</div><div class="lp-step-title">Get Your Chips</div><p class="lp-step-body">Claim 1 free Barrel Chip every day, no purchase needed. Or grab a Gold Chips pack to play more hands. Either way, you compete equally.</p></div>
+      <div class="lp-step rf-reveal rf-d1"><div class="lp-step-num">02</div><div class="lp-step-title">Get Your Chips</div><p class="lp-step-body">Claim a free Barrel Chip every 24 hours whenever your balance is $1 or less, no purchase needed. Or grab a Gold Chips pack to play more hands. Either way, you compete equally.</p></div>
       <div class="lp-step-arrow rf-reveal">→</div>
       <div class="lp-step rf-reveal rf-d2"><div class="lp-step-num">03</div><div class="lp-step-title">Sit Down &amp; Play</div><p class="lp-step-body">Choose your stakes from Micro to Nosebleed. Ring games run 24/7. Sit &amp; Go's fill in minutes. Tournaments every hour.</p></div>
       <div class="lp-step-arrow rf-reveal">→</div>
@@ -6861,8 +6861,7 @@ window._showVerifyBanner = function(user){
 
 
 <script>
-const RC_MONTHLY_CAP=5;
-const RC_BALANCE_CAP=5;  // RC claim locked when balance >= $5
+const RC_MAX_BALANCE=1; // free Barrel Chip only with $1.00 or less (the server decides)
 
 // ── Style string constants (DRY) ────────────────────────────────
 const CSS_STAT_BOX='background:var(--bg2);border:1px solid rgba(201,168,76,.08);border-radius:4px;padding:10px 12px';
@@ -7222,6 +7221,7 @@ async function _loadBonusStatus(){
     _bonusClaimed = !!data.claimed;
     _nextBonusAt  = data.nextClaimAt || null;
     _renderBonusPanel();
+    refreshRoyalClaim();
   } catch(_){}
 }
 
@@ -7230,7 +7230,7 @@ function _renderBonusPanel(){
   const btn = document.getElementById('claim-chips-btn');
   const dots = document.getElementById('streak-dots');
   const badge = document.getElementById('dd-badge');
-  const _rcEligible = _balRoyal < RC_BALANCE_CAP;
+  const _rcEligible = getDailyClaimStatus().available;
   const remainingMs = _nextBonusAt ? Math.max(0, _nextBonusAt - Date.now()) : 0;
   const onCooldown  = _bonusClaimed && remainingMs > 0;
   const countdown   = onCooldown ? _fmtBonusCountdown(remainingMs) : '';
@@ -7288,10 +7288,7 @@ async function claimBonus(){
       _balGold += 1250; updBal();
       playSound('win');
       let rcMsg = '';
-      if(_balRoyal < RC_BALANCE_CAP){
-        claimFreeRoyal();
-        rcMsg = ' + 1 Barrel Chip';
-      }
+      if(getDailyClaimStatus().available && await claimFreeRoyal(true)) rcMsg = ' + 1 Barrel Chip';
       showWB('🎁 Daily Bonus!','1,250 Gold Chips'+rcMsg+' added — next bonus in 24h.', 1250);
       _renderBonusPanel();
       addNotif('social','🎁','gold','<b>Daily Bonus:</b> 1,250 Gold Chips'+rcMsg+' claimed!');
@@ -12147,7 +12144,7 @@ function buildRules(){
     ['2. Eligibility','The Sweepstakes is open only to legal residents of the United States (excluding Washington, Idaho, Michigan, Montana, Alabama, Colorado, Connecticut, Illinois, Louisiana, Maryland, New Jersey, New York, Tennessee, West Virginia, and Nevada, and wherever else prohibited by law) who are eighteen (18) years of age or older at the time of entry. Void where prohibited by law.<br><br>The following individuals are not eligible: officers, directors, employees, agents, and representatives of Barrel Poker Ltd, its parents, subsidiaries, and affiliated companies, and each of their immediate family members (spouses, parents, children, siblings and steps of each) and all persons living in the same household.<br><br>By participating, entrants agree to be bound by these Official Rules and by the decisions of the Sponsor, which are final in all matters relating to the Sweepstakes.'],
     ['3. Overview','Sponsor awards sweepstakes entries referred to as "Barrel Chips (BRL)" as set out in these Official Rules. Barrel Chips can only be used to play sweepstakes poker games for a chance to accumulate eligible Barrel Chips that can be redeemed for cash prizes ("Prize") subject to these Official Rules. Barrel Chips cannot be purchased under any circumstances. Gold Chips are a separate virtual currency used for non-sweepstakes (free-play) games only; Gold Chips have no redemption value and cannot be exchanged for prizes.'],
     ['4. Sweepstakes Entry Period','The Sweepstakes begins on the first day of the current month at 12:00:00 a.m. EST and is scheduled to end on the last day of the current month at 11:59:59 p.m. EST. Sponsor\'s computer is the official timekeeping device.'],
-    ['5. Odds of Winning','Odds of winning Barrel Chips will vary for each poker game and table based on the number of players, skill of play, and card distribution determined by a Random Number Generator (RNG). Sponsor reserves the right to change prize win rates and payout structures at any time. It is a Participant\'s responsibility to review prize information before each session.<br><br><strong>Cash Tables:</strong> Odds of winning any individual hand depend on card distribution (RNG-determined), number of players, and skill. No fixed odds can be stated for cash game play.<br><br><strong>Tournaments & Sit & Go:</strong> Odds of finishing in a prize position depend on field size, skill, and card distribution. Approximately the top 15% of the field receives a prize in standard tournaments. Exact payout structures are displayed on each tournament\'s detail page before entry.<br><br><strong>Daily Free Claim:</strong> Every eligible registered player who claims their daily Barrel Chips receives the stated amount. Odds of receiving the daily claim: 1 in 1 (guaranteed per 24-hour period, subject to eligibility).<br><br><strong>Mail-In Requests:</strong> Every valid mail-in request receives 5 Barrel Chips. Odds: 1 in 1 (guaranteed upon receipt of a valid, compliant request, limit per Section 6B below).'],
+    ['5. Odds of Winning','Odds of winning Barrel Chips will vary for each poker game and table based on the number of players, skill of play, and card distribution determined by a Random Number Generator (RNG). Sponsor reserves the right to change prize win rates and payout structures at any time. It is a Participant\'s responsibility to review prize information before each session.<br><br><strong>Cash Tables:</strong> Odds of winning any individual hand depend on card distribution (RNG-determined), number of players, and skill. No fixed odds can be stated for cash game play.<br><br><strong>Tournaments & Sit & Go:</strong> Odds of finishing in a prize position depend on field size, skill, and card distribution. Approximately the top 15% of the field receives a prize in standard tournaments. Exact payout structures are displayed on each tournament\'s detail page before entry.<br><br><strong>Daily Free Claim:</strong> Every eligible registered player who claims their daily Barrel Chips receives the stated amount. Odds of receiving the daily claim: 1 in 1 (one per 24-hour period, available only while the account balance is 1.00 Barrel Chip or less, including chips in play).<br><br><strong>Mail-In Requests:</strong> Every valid mail-in request receives 5 Barrel Chips. Odds: 1 in 1 (guaranteed upon receipt of a valid, compliant request, limit per Section 6B below).'],
     ['6. How to Collect Barrel Chips','To participate, you must have an active account with Barrel Poker. If you do not have an account, you can create one free of charge at www.barrelpoker.com. Once you have accessed the Platform, there are several ways for an eligible Participant to collect Barrel Chips:<br><br><strong>A. Free Bonus with Gold Chip Purchase:</strong> You may receive Barrel Chips as a bonus upon the purchase of specifically marked Gold Chip packages. The number of Barrel Chips included with each relevant Gold Chip purchase will be identified on the Platform. All purchases of Gold Chips are final and no refunds will be given. A purchase does not improve your odds of winning relative to free-entry players.<br><br><strong>B. Mail-In Entry:</strong> An Authorized Account Holder may receive 5 free Barrel Chips per valid mail-in request as follows:<br><br>(i) Address and mail a standard, white, one-sided, unfolded, unlined #10 envelope to: Barrel Poker Sweepstakes, PO Box 8472, Wilmington, DE 19801.<br>(ii) Handwrite your return address on the front of the envelope.<br>(iii) Include a standard, white, one-sided, unfolded, unlined 4×6 index card containing, in this order: one unique Postal Request Code (obtained via your Account page); your full legal name as shown on government-issued ID; your registered email address; your Barrel Poker username; your registered residential address; and the following handwritten statement: "Sweepstakes Entry! I wish to receive Barrel Chips to participate in the [Month] Sweepstakes offered by Barrel Poker Ltd. By submitting this request, I hereby declare that I have read, understood and agree to be bound by Barrel Poker\'s Terms of Use and these Official Rules." Sign and date the card in MM/DD/YYYY format immediately beneath the statement.<br>(iv) You must mail the envelope within 1 day of signing the card. Limit one (1) mail-in entry per outer envelope.<br>(v) All information must be handwritten and legible. Illegible entries are void at Sponsor\'s sole discretion.<br>(vi) The request must be posted from the same state as your verified residential address. Entries made by automated systems or third parties are void.<br>(vii) Maximum 100 mail-in requests per Sweepstakes Entry Period. Requests in excess of this limit are void and do not carry over.<br>(viii) A Postal Request Code is a unique 12-digit code obtained via your Account page. Each code is single-use and expires 30 days after display. A Postal Request Code may only be used by the account holder who generated it.<br>(ix) Sponsor is not responsible for lost, late, incomplete, invalid, or misdirected requests.<br><br><strong>C. Daily Free Claim:</strong> Registered players may claim a set amount of Barrel Chips free of charge once every 24 hours via the in-app daily claim button, subject to eligibility.'],
     ['7. Using Barrel Chips to Play Poker','Participants with Barrel Chips may use them to play sweepstakes poker games on the Platform (Cash Tables, Sit & Go, and Tournaments) for a chance to win additional Barrel Chips. Only games played with Barrel Chips provide the opportunity to win Barrel Chips that may be redeemed for prizes.<br><br>Barrel Chips accumulated through poker game play may be redeemed for a prize subject to these Rules. Barrel Chips possess no real monetary value and may only be used to request a prize redemption to be approved and processed by the Sponsor.<br><br>Entrant must be the Authorized Account Holder of the email address registered to their account. The "Authorized Account Holder" is the natural person to whom the email address is assigned by an internet service provider or other organization responsible for assigning email addresses for the associated domain.<br><br>The use of automated or systematic methods of play is strictly prohibited. Chip dumping, collusion, multi-accounting, and other forms of cheating are not permitted and may result in immediate account closure and forfeiture of all Barrel Chips, in the sole discretion of Sponsor.<br><br>Sponsor\'s decisions as to the administration and operation of the Sweepstakes and the amount of winnings are final and binding.<br><br>Barrel Chips obtained via free methods (Section 6B or 6C) must be used in at least one Barrel Chip game before they are eligible toward a prize redemption request.'],
     ['8. Verification & Confirmation','POTENTIAL SWEEPSTAKES WINNERS ARE SUBJECT TO VERIFICATION BY SPONSOR AND THE DECISIONS OF SPONSOR ARE FINAL AND BINDING IN ALL MATTERS. A PARTICIPANT IS NOT A WINNER OF ANY PRIZE, EVEN IF THE PLATFORM INDICATES THEY ARE, UNLESS AND UNTIL THE PARTICIPANT\'S ELIGIBILITY HAS BEEN VERIFIED AND THE PARTICIPANT HAS FULLY COMPLIED WITH THESE OFFICIAL RULES.<br><br>Participants may be required to successfully complete a Know-Your-Customer ("KYC") verification process to validate eligibility before redeeming any Prize. This may include, but is not limited to, providing proof of a valid government-issued photo ID, proof of address, and validation of Social Security Number (SSN).<br><br>If a potential winner cannot be contacted, fails to complete required affidavits or declarations within the required time, fails to comply with these Official Rules, or if the Prize notification is returned as undeliverable, that potential winner forfeits the Prize.'],
@@ -12216,42 +12213,49 @@ startSessionTimer();
 
 // ── SWEEPSTAKES FREE CLAIM ─────────────────────────────────────────
 let _lastGoldClaim  = 0;
-let _lastRoyalClaim = 0;
 const GOLD_DAILY  = 25000; // Gold Chips
 const ROYAL_DAILY = 1;    // 1 Barrel Chip = $1 value — free daily
 
-function getRCMonthlyUsed(){
-  const key='rf_rc_monthly_'+new Date().toISOString().slice(0,7);
-  return parseInt(localStorage.getItem(key)||'0');
-}
-function addRCMonthlyUsed(n){
-  const key='rf_rc_monthly_'+new Date().toISOString().slice(0,7);
-  localStorage.setItem(key,(getRCMonthlyUsed()+n).toString());
+
+
+
+// The server decides who can claim and when; these only mirror it.
+let _nextRoyalClaimAt = 0;
+async function refreshRoyalClaim(){
+  const token=localStorage.getItem('rf_token');
+  if(!token) return;
+  try {
+    const d=await (await fetch(BACKEND_URL+'/api/auth/rc-claim/status',{headers:{'Authorization':'Bearer '+token}})).json();
+    if(d.ok) _nextRoyalClaimAt=d.nextClaimAt||0;
+  } catch(_){}
+  updateRCWidget(); updateDailyClaimBtn(); _renderBonusPanel();
 }
 
-async function claimFreeRoyal(){
-  const now=Date.now(), COOLDOWN=24*60*60*1000;
-  const elapsed=now-parseInt(localStorage.getItem('rf_last_royal_claim')||'0');
-  if(elapsed<COOLDOWN){
-    const h=Math.floor((COOLDOWN-elapsed)/3600000), m=Math.floor(((COOLDOWN-elapsed)%3600000)/60000);
-    showRGConfirm('Already claimed today. Next claim in '+h+'h '+m+'m.'); return;
+// Returns true if a chip was added. `quiet` is for the combined daily bonus,
+// which shows its own message.
+async function claimFreeRoyal(quiet){
+  const say=m=>{ if(quiet!==true) showRGConfirm(m); };
+  const token=localStorage.getItem('rf_token');
+  if(!token){ say('Please log in to claim your free chip.'); return false; }
+  let d;
+  try {
+    d=await (await fetch(BACKEND_URL+'/api/auth/rc-claim',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}})).json();
+  } catch(e){ say('Could not reach server — please try again.'); return false; }
+  _nextRoyalClaimAt=d.nextClaimAt||0;
+  if(!d.ok){
+    updateRCWidget(); updateDailyClaimBtn();
+    const st=getDailyClaimStatus();
+    say(d.reason==='cooldown' ? 'Already claimed. Next free chip in '+st.label+'.' : (d.error||'Could not claim — please try again.'));
+    return false;
   }
-  if(_balRoyal>=RC_BALANCE_CAP){
-    showRGConfirm('Balance is $'+_balRoyal.toFixed(2)+' RC. Free claims are only available when your balance is below $'+RC_BALANCE_CAP+'. Play some hands first!'); return;
-  }
-  // Persist to DB first — only commit UI and cooldown on success
-  const _rcTok = localStorage.getItem('rf_token');
-  if (_rcTok) {
-    try {
-      const res = await fetch(BACKEND_URL+'/api/auth/rc-claim',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+_rcTok}});
-      if (!res.ok) { showRGConfirm('Could not claim RC — please try again.'); return; }
-    } catch(e) { showRGConfirm('Could not reach server — please try again.'); return; }
-  }
-  localStorage.setItem('rf_last_royal_claim',now.toString());
-  _lastRoyalClaim=now;
-  closeOv('ov-cashier'); _balRoyal+=ROYAL_DAILY; updBal();
+  _setServerBalances(d.balance, null);
   TXNS.unshift({icon:'♦',label:'Daily BRL Claim',table:'',amt:+ROYAL_DAILY,ts:'Just now'});
-  showWB('♦ Barrel Chip Claimed!','1 RC added · Come back tomorrow for another free chip!',ROYAL_DAILY); setTimeout(updateRCWidget,100);
+  if(quiet!==true){
+    closeOv('ov-cashier');
+    showWB('♦ Barrel Chip Claimed!','1 Barrel Chip added · Next one in 24 hours',ROYAL_DAILY);
+  }
+  setTimeout(updateRCWidget,100);
+  return true;
 }
 
 // The free daily claim button inside the cashier.
@@ -12285,14 +12289,13 @@ function leaveSNGLobby(){
 }
 
 function getDailyClaimStatus(){
-  const COOLDOWN = 24 * 60 * 60 * 1000;
-  const lastClaim = parseInt(localStorage.getItem('rf_last_royal_claim')||'0');
-  const elapsed = Date.now() - lastClaim;
-  if(elapsed >= COOLDOWN) return {available:true, label:'Claim Now', sub:'Free daily Barrel Chip'};
-  const remaining = COOLDOWN - elapsed;
-  const h = Math.floor(remaining/3600000);
-  const m = Math.floor((remaining%3600000)/60000);
-  return {available:false, label:`${h}h ${m}m`, sub:'Until next claim'};
+  const left=_nextRoyalClaimAt-Date.now();
+  if(left>0){
+    const h=Math.floor(left/3600000), m=Math.floor((left%3600000)/60000);
+    return {available:false, label:`${h}h ${m}m`, sub:'Until next claim'};
+  }
+  if(_balRoyal>RC_MAX_BALANCE) return {available:false, label:'Not available', sub:'Only with $1.00 or less'};
+  return {available:true, label:'Claim Now', sub:'Free daily Barrel Chip'};
 }
 
 function openMailIn(){
@@ -12303,42 +12306,14 @@ function closeMailIn(){
   document.getElementById('ov-mailin').classList.remove('active');
 }
 function updateRCWidget(){
-  const btn = document.getElementById('rc-claim-sidebar-btn');
-  const desc = document.getElementById('rc-claim-desc');
-  const monthlyUsed = document.getElementById('rc-monthly-used');
-  const bar = document.getElementById('rc-monthly-bar');
+  const btn=document.getElementById('rc-claim-sidebar-btn');
+  const desc=document.getElementById('rc-claim-desc');
   if(!btn) return;
-  const used = getRCMonthlyUsed();
-  const status = getDailyClaimStatus();
-  if(monthlyUsed) monthlyUsed.textContent = used;
-  if(bar) bar.style.transform = 'scaleX('+Math.min(1, used/RC_MONTHLY_CAP)+')';
-
-  // Hide RC button when balance >= $1 (abuse prevention)
-  const shouldHide = _balRoyal >= RC_BALANCE_CAP;
-  btn.style.display = shouldHide ? 'none' : '';
-  const chipsBtn = document.getElementById('claim-chips-btn');
-  if(chipsBtn) chipsBtn.style.flex = shouldHide ? '1 1 100%' : '1';
-
-  if(!shouldHide){
-    if(status.available){
-      btn.textContent = '♦ Claim 1 RC';
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      if(desc) desc.textContent = '$1.00 redeemable · '+used+'/5 claimed this month';
-    } else {
-      btn.textContent = '⏰ '+status.label;
-      btn.disabled = true;
-      btn.style.opacity = '.5';
-      if(desc) desc.textContent = 'Next claim in '+status.label+' · '+used+'/5 this month';
-    }
-  } else {
-    if(desc){
-      if(used >= RC_MONTHLY_CAP)
-        desc.textContent = '5/5 RC claimed this month · Resets the 1st';
-      else
-        desc.textContent = 'Play down to $0 RC to unlock free daily chip';
-    }
-  }
+  const status=getDailyClaimStatus();
+  btn.textContent=status.available ? '♦ Claim 1 RC' : '⏰ '+status.label;
+  btn.disabled=!status.available;
+  btn.style.opacity=status.available?'1':'.5';
+  if(desc) desc.textContent=status.available ? 'One free Barrel Chip every 24 hours' : status.sub;
 }
 
 function copyMailAddress(){
