@@ -2691,6 +2691,7 @@ body.theme-crimson .mtt-card:hover { border-left-color: #E84A5F !important; }
   body.in-game #rotate-prompt { display: flex; }
 }
 
+.trust-page a[href^="mailto:"]{color:var(--gold)}
 </style>
 
 <!-- TWEAKS PANEL -->
@@ -2867,6 +2868,7 @@ applyTweaks(TWEAK_DEFAULTS);
 <script>
 // ── Core state variables — declared first so nothing crashes on init ──
 var _mode = 'royal';
+var _tab = 'cash';
 var _authMode = 'login';
 var _balRoyal = parseFloat(localStorage.getItem('rf_chips_cache')) || 0;
 var _balGold  = parseInt(localStorage.getItem('rf_gold_cache'))    || 0;
@@ -3584,7 +3586,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
           <div class="rf-mega-col-title">Get Started</div>
           <div class="rf-mega-link" onclick="lpScrollTo('lp-features')"><span class="rf-mega-link-icon">▶</span><div>How It Works<span class="rf-mega-link-sub">4 simple steps to playing</span></div></div>
           <div class="rf-mega-link" onclick="goRules()"><span class="rf-mega-link-icon">⚖</span><div>Sweepstakes Rules<span class="rf-mega-link-sub">No purchase necessary terms</span></div></div>
-          <div class="rf-mega-link" onclick="goFair()"><span class="rf-mega-link-icon">✓</span><div>Provably Fair<span class="rf-mega-link-sub">RNG certification & verification</span></div></div>
+          <div class="rf-mega-link" onclick="goFair()"><span class="rf-mega-link-icon">✓</span><div>Fair Shuffles<span class="rf-mega-link-sub">How shuffling works</span></div></div>
         </div>
         <div>
           <div class="rf-mega-col-title">Resources</div>
@@ -3634,9 +3636,8 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     <div class="lp-hero-trust">
       <div class="lp-trust-item">SSL Secured</div>
       <div class="lp-trust-sep"></div>
-      <div class="lp-trust-item">Licensed · RGL-2024-0847</div>
       <div class="lp-trust-sep"></div>
-      <div class="lp-trust-item">Provably Fair</div>
+      <div class="lp-trust-item">Fair Shuffles</div>
       <div class="lp-trust-sep"></div>
       <div class="lp-trust-item">18+ Only</div>
     </div>
@@ -3721,16 +3722,16 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     </div>
   </div>
 
-  <!-- Chapter III — Provably Fair -->
+  <!-- Chapter III — Fair Shuffles -->
   <div class="rf-chapter rf-reveal">
     <div class="rf-ch-text">
       <div class="rf-ch-num rf-reveal">Chapter III</div>
-      <h2 class="rf-ch-heading rf-reveal rf-d1">Provably <em>Fair</em>,<br>Verifiably True</h2>
+      <h2 class="rf-ch-heading rf-reveal rf-d1">A <em>Fair</em> Deck,<br>Every Hand</h2>
       <p class="rf-ch-sub rf-reveal rf-d2">Cryptographic Integrity on Every Hand</p>
       <div class="rf-ch-divider rf-reveal rf-d2"></div>
       <div class="rf-ch-body rf-reveal rf-d3">
-        <p>Before each hand is dealt, our server generates a seed hash and publishes it. After the hand ends, the seed is revealed; any player can verify the deck was fixed before action began.</p>
-        <p>Certified by iTech Labs (ITL-2024-001847) to NIST SP 800-22 standards. We don't just say we're fair. <strong>We prove it, hand by hand.</strong> <span class="auth-link" style="color:rgba(212,175,55,.6);cursor:pointer" onclick="goFair()">Verify a hand →</span></p>
+        <p>Every hand starts with a fresh 52-card deck, fully shuffled on our server before the first card is dealt.</p>
+        <p>Shuffles use a cryptographically secure random number generator. <span class="auth-link" style="color:rgba(212,175,55,.6);cursor:pointer" onclick="goFair()">How it works →</span></p>
       </div>
     </div>
     <div class="rf-ch-visual">
@@ -3738,7 +3739,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
         <div class="rf-ring"></div><div class="rf-ring"></div><div class="rf-ring"></div>
         <div class="rf-ring-center">
           <div class="rf-ring-suit">♦</div>
-          <div class="rf-ring-lbl">Provably Fair</div>
+          <div class="rf-ring-lbl">Fair Shuffles</div>
         </div>
       </div>
     </div>
@@ -3754,7 +3755,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     <div class="lp-steps">
       <div class="lp-step rf-reveal"><div class="lp-step-num">01</div><div class="lp-step-title">Create Your Account</div><p class="lp-step-body">Sign up in under 60 seconds. No credit card required to start. Browse the lobby and watch live tables for free.</p></div>
       <div class="lp-step-arrow rf-reveal">→</div>
-      <div class="lp-step rf-reveal rf-d1"><div class="lp-step-num">02</div><div class="lp-step-title">Get Your Chips</div><p class="lp-step-body">Claim 1 free Barrel Chip every day, no purchase needed. Or grab a Gold Chips pack to play more hands. Either way, you compete equally.</p></div>
+      <div class="lp-step rf-reveal rf-d1"><div class="lp-step-num">02</div><div class="lp-step-title">Get Your Chips</div><p class="lp-step-body">Claim a free Barrel Chip every 24 hours whenever your balance is $1 or less, no purchase needed. Or grab a Gold Chips pack to play more hands. Either way, you compete equally.</p></div>
       <div class="lp-step-arrow rf-reveal">→</div>
       <div class="lp-step rf-reveal rf-d2"><div class="lp-step-num">03</div><div class="lp-step-title">Sit Down &amp; Play</div><p class="lp-step-body">Choose your stakes from Micro to Nosebleed. Ring games run 24/7. Sit &amp; Go's fill in minutes. Tournaments every hour.</p></div>
       <div class="lp-step-arrow rf-reveal">→</div>
@@ -3777,7 +3778,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
         <div class="lp-feature-hero-accent" aria-hidden="true">♠</div>
       </div>
       <div class="lp-feature rf-reveal rf-d1"><div class="lp-feature-icon">♥</div><div class="lp-feature-title">Fast Redemptions</div><p class="lp-feature-body">Convert your Barrel Chips to real prizes in minutes. Bank transfer, PayPal, or gift card: whichever you prefer. Fast, secure, and hassle-free.</p></div>
-      <div class="lp-feature rf-reveal rf-d2"><div class="lp-feature-icon">♦</div><div class="lp-feature-title">Provably Fair</div><p class="lp-feature-body">Every hand is cryptographically verifiable. You can independently confirm that no card was predetermined and the deck was never manipulated.</p></div>
+      <div class="lp-feature rf-reveal rf-d2"><div class="lp-feature-icon">♦</div><div class="lp-feature-title">Fair Shuffles</div><p class="lp-feature-body">Every deck is shuffled on the server with a cryptographically secure random number generator before the hand begins.</p></div>
       <div class="lp-feature rf-reveal"><div class="lp-feature-icon">♣</div><div class="lp-feature-title">Responsible by Design</div><p class="lp-feature-body">Purchase limits, session reminders, cool-off periods, and self-exclusion tools built into every account, not hidden in a footer.</p></div>
       <div class="lp-feature rf-reveal rf-d1"><div class="lp-feature-icon">♠</div><div class="lp-feature-title">Daily Bonuses &amp; VIP Rewards</div><p class="lp-feature-body">Log in every day for your free chip streak bonus. Climb from Rookie to Whale as you play; higher tiers earn bigger daily bonuses and exclusive perks.</p></div>
       <div class="lp-feature lp-feature-strip rf-reveal rf-d2">
@@ -3792,23 +3793,13 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
 </section>
 
 <!-- TESTIMONIALS (original markup, restyled) -->
-<section class="lp-section lp-section-alt">
-  <div class="lp-section-inner">
-    <div class="lp-section-label rf-reveal">From Our Players</div>
-    <h2 class="lp-h2 rf-reveal rf-d1">What the Felt Is Saying</h2>
-    <div class="lp-testimonials">
-      <div class="lp-testi rf-reveal"><div class="lp-testi-stars">★★★★★</div><p class="lp-testi-body">"I claimed my free daily chip, built my Barrel Chip stack up over two weeks, and redeemed hundreds in prize value without ever buying a single Gold pack. This is the real deal."</p><div class="lp-testi-name">Verified Player · Gold Tier</div></div>
-      <div class="lp-testi rf-reveal rf-d1"><div class="lp-testi-stars">★★★★★</div><p class="lp-testi-body">"I love that I can play for real prizes without feeling pressured to buy a Gold pack. The free daily chip keeps me coming back and the tables are genuinely fun."</p><div class="lp-testi-name">Verified Player · Regular</div></div>
-      <div class="lp-testi rf-reveal rf-d2"><div class="lp-testi-stars">★★★★☆</div><p class="lp-testi-body">"Responsible play tools are actually prominent and work properly, not just compliance theatre. Rare to see a site that genuinely cares."</p><div class="lp-testi-name">Verified Player · Micro Stakes</div></div>
-    </div>
-  </div>
-</section>
+
 
 <!-- FINAL CTA (original onclick handlers preserved) -->
 <section class="lp-cta-section">
   <div class="lp-section-inner" style="text-align:center">
     <h2 class="lp-h2 rf-reveal" style="font-size:clamp(28px,5vw,52px);margin-bottom:16px">Start Playing <em>Free Today</em></h2>
-    <p style="font-size:13px;color:var(--txd);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.8;font-family:'Montserrat',sans-serif" class="rf-reveal rf-d1">Join thousands of players competing for real Barrel Chip prizes. No purchase necessary: your first free chip is waiting.</p>
+    <p style="font-size:13px;color:var(--txd);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.8;font-family:'Montserrat',sans-serif" class="rf-reveal rf-d1">Compete for Barrel Chip prizes. No purchase necessary: your first free chip is waiting.</p>
     <div class="rf-reveal rf-d2">
       <button class="btn btn-gold" style="padding:18px 52px;font-size:12px;letter-spacing:2px" onclick="goSignup()">Create Free Account →</button>
     </div>
@@ -3823,7 +3814,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     <div class="lp-footer-top">
       <div class="lp-footer-brand">
         <div class="logo" style="margin-bottom:10px">BARREL<span>Poker</span></div>
-        <p class="lp-footer-tagline">Sweepstakes poker with real prizes. No purchase necessary. Licensed, fair, and built for players.</p>
+        <p class="lp-footer-tagline">Sweepstakes poker with real prizes. No purchase necessary.</p>
       </div>
       <div class="lp-footer-cols">
         <div class="lp-footer-col">
@@ -3852,8 +3843,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     <div class="lp-footer-bottom">
       <div class="lp-footer-badges">
         <div class="lp-footer-badge">SSL</div>
-        <div class="lp-footer-badge">Licensed</div>
-        <div class="lp-footer-badge">Provably Fair</div>
+        <div class="lp-footer-badge">Fair Shuffles</div>
         <div class="lp-footer-badge">18+</div>
         <div class="lp-footer-badge">RG Tools</div>
       </div>
@@ -3949,7 +3939,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
       <p class="trust-lead">How we use cookies and similar tracking technologies</p>
     </div>
     <div id="cookies-body"></div>
-    <div class="trust-footer">Last updated: March 2026 · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3242405b4453514b72405d4b535e545e47415a1c5b5d">[email&#160;protected]</a></div>
+    <div class="trust-footer">Last updated: March 2026 · <a href="mailto:privacy@barrelpoker.com">privacy@barrelpoker.com</a></div>
   </div>
 </div>
 
@@ -3962,43 +3952,34 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
     </div>
     <div class="trust-hero">
       <div class="trust-hero-icon">🔐</div>
-      <h1 class="trust-h1">Provably Fair & RNG</h1>
-      <p class="trust-lead">Every hand is cryptographically verifiable. No card is ever predetermined.</p>
+      <h1 class="trust-h1">How Cards Are Shuffled</h1>
+      <p class="trust-lead">A fresh deck, shuffled on the server for every hand.</p>
     </div>
     <div class="trust-grid" style="margin-bottom:36px">
       <div class="trust-card">
         <div class="trust-card-icon">🎲</div>
-        <div class="trust-card-title">Certified RNG</div>
-        <p class="trust-card-body">Our Random Number Generator is certified by iTech Labs (Certificate #ITL-2024-001847) and tested to NIST SP 800-22 standards. The RNG produces statistically random, unpredictable card sequences with no patterns or bias.</p>
+        <div class="trust-card-title">Random Numbers</div>
+        <p class="trust-card-body">Shuffles use the server's cryptographically secure random number generator, the same kind used to protect passwords and payments.</p>
       </div>
       <div class="trust-card">
         <div class="trust-card-icon">🔗</div>
-        <div class="trust-card-title">How Provably Fair Works</div>
-        <p class="trust-card-body">Before each hand, the server generates a seed hash and publishes it. After the hand, the seed is revealed so you can independently verify that the deck order was fixed before any action was taken, proving no manipulation was possible.</p>
+        <div class="trust-card-title">When Cards Are Fixed</div>
+        <p class="trust-card-body">The whole deck is put in order before the first card is dealt, and stays in that order for the rest of the hand. You only ever receive your own cards until showdown.</p>
       </div>
     </div>
-    <div style="background:rgba(255,255,255,.02);border:1px solid rgba(201,168,76,.12);border-radius:6px;padding:28px;margin-bottom:32px">
-      <div class="shd" style="margin-bottom:16px">Verify a Hand</div>
-      <p style="font-size:11px;color:var(--txd);line-height:1.8;margin-bottom:16px">Enter a hand ID from your hand history to independently verify the shuffle was fair.</p>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input class="rg-input" id="fair-hand-id" placeholder="e.g. HND-20260318-000142" style="flex:1">
-        <button class="btn btn-gold" style="padding:10px 20px;white-space:nowrap" onclick="verifyHand()">Verify →</button>
-      </div>
-      <div id="fair-result" style="font-size:10px;line-height:1.8;min-height:20px"></div>
-    </div>
-    <div class="trust-grid">
+        <div class="trust-grid">
       <div class="trust-card">
         <div class="trust-card-icon">📋</div>
-        <div class="trust-card-title">Certification Details</div>
-        <p class="trust-card-body">Certifying body: iTech Labs, Australia<br>Certificate: ITL-2024-001847<br>Standard: NIST SP 800-22<br>Last audit: January 2026<br>Next scheduled: January 2027</p>
+        <div class="trust-card-title">Independent Testing</div>
+        <p class="trust-card-body">Our shuffle has not been certified by an outside test lab.</p>
       </div>
       <div class="trust-card">
         <div class="trust-card-icon">⚙️</div>
         <div class="trust-card-title">Technical Details</div>
-        <p class="trust-card-body">Algorithm: Fortuna CSPRNG with hardware entropy<br>Deck shuffle: Fisher-Yates with 256-bit seed<br>Hash: SHA-256<br>Seed commitment: Published per-hand before deal<br>Full source available on request</p>
+        <p class="trust-card-body">Source of randomness: Node.js crypto.randomBytes<br>Shuffle: Fisher-Yates, without modulo bias<br>Every hand is recorded so disputes can be checked</p>
       </div>
     </div>
-    <div class="trust-footer">RNG Certificate ITL-2024-001847 · iTech Labs · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="eb99858cab9984928a878d879e9883c58284">[email&#160;protected]</a></div>
+    <div class="trust-footer"><a href="mailto:rng@barrelpoker.com">rng@barrelpoker.com</a></div>
   </div>
 </div>
 
@@ -4018,17 +3999,17 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
       <div class="trust-card">
         <div class="trust-card-icon">1️⃣</div>
         <div class="trust-card-title">Step 1: Contact Support</div>
-        <p class="trust-card-body">Email <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="85f6f0f5f5eaf7f1c5f7eafce4e9e3e9f0f6edabecea">[email&#160;protected]</a> with your account username, the hand or transaction ID, and a description of the issue. We respond within 24 hours and resolve most disputes within 5 business days.</p>
+        <p class="trust-card-body">Email <a href="mailto:support@barrelpoker.com">support@barrelpoker.com</a> with your account username, the hand or transaction ID, and a description of the issue. We respond within 24 hours and resolve most disputes within 5 business days.</p>
       </div>
       <div class="trust-card">
         <div class="trust-card-icon">2️⃣</div>
         <div class="trust-card-title">Step 2: Escalate to Management</div>
-        <p class="trust-card-body">If unsatisfied with the initial response, email <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="42212d2f322e232b2c363102302d3b232e242e37312a6c2b2d">[email&#160;protected]</a> to escalate to senior management. We will issue a final decision within 14 days. All hand logs and RNG data are preserved for review.</p>
+        <p class="trust-card-body">If unsatisfied with the initial response, email <a href="mailto:complaints@barrelpoker.com">complaints@barrelpoker.com</a> to escalate to senior management. We will issue a final decision within 14 days. All hand logs and RNG data are preserved for review.</p>
       </div>
       <div class="trust-card">
         <div class="trust-card-icon">3️⃣</div>
         <div class="trust-card-title">Step 3: Independent ADR</div>
-        <p class="trust-card-body">If the dispute remains unresolved, you may refer it to eCOGRA (ecogra.org) as our approved Alternative Dispute Resolution provider, free of charge. Their decision is binding on Barrel Poker Ltd.</p>
+        <p class="trust-card-body">We have not appointed an independent dispute service yet.</p>
       </div>
       <div class="trust-card">
         <div class="trust-card-icon">⚖️</div>
@@ -4045,7 +4026,7 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
       </div>
       <div class="rg-row" style="margin-bottom:12px">
         <label class="rg-label">Category</label>
-        <select class="rg-input" style="appearance:none">
+        <select id="disp-cat" class="rg-input" style="appearance:none">
           <option>Incorrect hand outcome</option>
           <option>Prize redemption not received</option>
           <option>Chips not credited after Gold pack purchase</option>
@@ -4056,11 +4037,11 @@ body.in-lobby #rf-cursor,body.in-lobby #rf-cursor-ring{display:none}
       </div>
       <div class="rg-row" style="margin-bottom:20px">
         <label class="rg-label">Description</label>
-        <textarea class="rg-input" rows="4" placeholder="Please describe the issue in detail..." style="resize:vertical;line-height:1.6"></textarea>
+        <textarea id="disp-desc" class="rg-input" rows="4" placeholder="Please describe the issue in detail..." style="resize:vertical;line-height:1.6"></textarea>
       </div>
-      <button class="btn btn-gold" style="width:100%;padding:13px" onclick="submitDispute()">Submit Dispute →</button>
+      <button class="btn btn-gold" style="width:100%;padding:13px" onclick="submitDispute()">Email This Dispute →</button>
     </div>
-    <div class="trust-footer"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="77040207071805033705180e161b111b02041f591e18">[email&#160;protected]</a> · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="debdb1b3aeb2bfb7b0aaad9eacb1a7bfb2b8b2abadb6f0b7b1">[email&#160;protected]</a> · ADR: eCOGRA (ecogra.org)</div>
+    <div class="trust-footer"><a href="mailto:support@barrelpoker.com">support@barrelpoker.com</a> · <a href="mailto:complaints@barrelpoker.com">complaints@barrelpoker.com</a></div>
   </div>
 </div>
 
@@ -4600,7 +4581,7 @@ body.in-auth > nav { display: none !important; }
         <div class="nauth-step" id="nauth-step-s1" data-mode="signup">
           <div class="nauth-step-label">Step 1 of 4</div>
           <div class="nauth-step-title">Create account</div>
-          <div class="nauth-step-sub">Join thousands of players. Free to start.</div>
+          <div class="nauth-step-sub">Free to start.</div>
           <div class="nauth-progress">
             <div class="nauth-dot active"></div>
             <div class="nauth-dot"></div>
@@ -4738,7 +4719,7 @@ body.in-auth > nav { display: none !important; }
     </div><!-- /nauth-form-wrap -->
 
     <div class="nauth-footer">
-      🔒 SSL Secured · ⚖️ Licensed · RGL-2024-0847 · 18+ Only ·
+      🔒 SSL Secured · 18+ Only ·
       <span class="auth-link" style="color:rgba(255,255,255,0.2)" onclick="goPrivacy()">Privacy</span> ·
       <span class="auth-link" style="color:rgba(255,255,255,0.2)" onclick="goTerms()">Terms</span>
     </div>
@@ -5099,7 +5080,7 @@ window._showVerifyBanner = function(user){
       <div style="font-size:9px;color:var(--txd);margin-top:8px">See Section 7 below for full per-tournament odds breakdown</div>
     </div>
     <div id="rules-body"></div>
-    <div class="trust-footer">Barrel Poker Ltd · PO Box 8472, Wilmington, DE 19801 · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="85f6f0f5f5eaf7f1c5f7eafce4e9e3e9f0f6edabecea">[email&#160;protected]</a></div>
+    <div class="trust-footer">Barrel Poker Ltd · PO Box 8472, Wilmington, DE 19801 · <a href="mailto:support@barrelpoker.com">support@barrelpoker.com</a></div>
   </div>
 </div>
 
@@ -5113,7 +5094,7 @@ window._showVerifyBanner = function(user){
     <div class="trust-hero" style="padding-bottom:24px">
       <div class="trust-hero-icon">💸</div>
       <h1 class="trust-h1">Redeem Barrel Chips</h1>
-      <p class="trust-lead">Minimum redemption: 10 Barrel Chips · Processing 1–3 business days</p>
+      <p class="trust-lead">Not available yet</p>
     </div>
 
     <!-- Balance card -->
@@ -5123,62 +5104,9 @@ window._showVerifyBanner = function(user){
       <div style="font-size:10px;color:var(--txd);margin-top:4px" id="redeem-rc-display">10 Barrel Chips</div>
     </div>
 
-    <!-- Redemption method tabs -->
-    <div class="shd" style="margin-bottom:12px">Choose Redemption Method</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px" id="redeem-method-grid">
-      <div class="csh-pack-row" style="flex-direction:column;text-align:center;padding:16px 10px" onclick="selectRedeemMethod(this,'bank')">
-        <span style="font-size:24px">🏦</span>
-        <span style="font-size:10px;color:var(--tx);margin-top:6px">Bank Transfer</span>
-        <span style="font-size:8px;color:var(--txd)">1–3 business days</span>
-        <div class="csh-pack-check" style="margin-top:4px">✓</div>
-      </div>
-      <div class="csh-pack-row" style="flex-direction:column;text-align:center;padding:16px 10px" onclick="selectRedeemMethod(this,'paypal')">
-        <span style="font-size:24px">💙</span>
-        <span style="font-size:10px;color:var(--tx);margin-top:6px">PayPal</span>
-        <span style="font-size:8px;color:var(--txd)">1–2 business days</span>
-        <div class="csh-pack-check" style="margin-top:4px">✓</div>
-      </div>
-      <div class="csh-pack-row" style="flex-direction:column;text-align:center;padding:16px 10px" onclick="selectRedeemMethod(this,'giftcard')">
-        <span style="font-size:24px">🎁</span>
-        <span style="font-size:10px;color:var(--tx);margin-top:6px">Gift Card</span>
-        <span style="font-size:8px;color:var(--txd)">Amazon · Visa · etc.</span>
-        <div class="csh-pack-check" style="margin-top:4px">✓</div>
-      </div>
-    </div>
+    <div class="rg-info-box" style="margin-bottom:16px;line-height:1.8"><b style="color:var(--tx)">Redemptions are not open yet.</b><br>Your Barrel Chips stay in your account. Nothing is deducted, and we will announce here when redemptions open.</div>
 
-    <!-- Amount input -->
-    <div id="redeem-form" style="display:none">
-      <div class="rg-row" style="margin-bottom:6px">
-        <label class="rg-label">Amount to redeem (Barrel Chips = USD)</label>
-        <input class="rg-input" id="redeem-amount" type="number" min="10" placeholder="Min. 10 Barrel Chips ($10.00)" oninput="updateRedeemCalc(this.value)">
-      </div>
-      <div id="redeem-calc" style="font-size:10px;color:var(--txd);margin-bottom:16px;min-height:16px"></div>
-
-      <div id="redeem-bank-fields" style="display:none">
-        <div class="rg-row" style="margin-bottom:10px"><label class="rg-label">Account holder name</label><input class="rg-input" placeholder="Full legal name"></div>
-        <div class="rg-row" style="margin-bottom:10px"><label class="rg-label">Routing number</label><input class="rg-input" placeholder="9-digit routing number" maxlength="9"></div>
-        <div class="rg-row" style="margin-bottom:16px"><label class="rg-label">Account number</label><input class="rg-input" placeholder="Account number"></div>
-      </div>
-      <div id="redeem-paypal-fields" style="display:none">
-        <div class="rg-row" style="margin-bottom:16px"><label class="rg-label">PayPal email address</label><input class="rg-input" type="email" placeholder="you@example.com"></div>
-      </div>
-      <div id="redeem-gc-fields" style="display:none">
-        <div class="rg-row" style="margin-bottom:10px">
-          <label class="rg-label">Gift card brand</label>
-          <select class="rg-input" style="appearance:none">
-            <option>Amazon</option><option>Visa Prepaid</option><option>Mastercard Prepaid</option><option>Google Play</option><option>Apple App Store</option>
-          </select>
-        </div>
-        <div class="rg-row" style="margin-bottom:16px"><label class="rg-label">Delivery email</label><input class="rg-input" type="email" placeholder="you@example.com"></div>
-      </div>
-
-      <div class="rg-info-box" style="margin-bottom:16px">
-        ⚠️ Redemptions require <b style="color:var(--tx)">KYC verification</b>. Minimum 10 Barrel Chips ($10.00). Maximum $2,500/month. Processing 1–3 business days. Void where prohibited.
-      </div>
-      <button class="btn btn-gold" style="width:100%;padding:13px" onclick="submitRedeem()">Submit Redemption Request →</button>
-    </div>
-
-    <div class="trust-footer" style="margin-top:40px">Questions? <span class="auth-link"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="96e5e3e6e6f9e4e2d6e4f9eff7faf0fae3e5feb8fff9">[email&#160;protected]</a></span> · Barrel Poker Ltd · Wilmington, DE</div>
+    <div class="trust-footer" style="margin-top:40px">Questions? <span class="auth-link"><a href="mailto:support@barrelpoker.com">support@barrelpoker.com</a></span> · Barrel Poker Ltd · Wilmington, DE</div>
   </div>
 </div>
 
@@ -5398,7 +5326,7 @@ window._showVerifyBanner = function(user){
       </div>
       <button class="btn btn-gold" style="width:100%;padding:13px" onclick="affApply()">Submit Application →</button>
     </div>
-    <div class="trust-footer">Affiliates · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0d7d6c7f7963687f7e4d7f62746c616b61787e65236462">[email&#160;protected]</a> · Response within 48 hours</div>
+    <div class="trust-footer">Affiliates · <a href="mailto:partners@barrelpoker.com">partners@barrelpoker.com</a> · Response within 48 hours</div>
   </div>
 </div>
 
@@ -6031,7 +5959,7 @@ window._showVerifyBanner = function(user){
     <div class="sb-block">
       <div class="shd">Live Now</div>
       <div class="sb-stat"><span class="sb-stat-l">Players Online</span><span class="sb-stat-n" id="ls-users">—</span></div>
-      <div class="sb-stat"><span class="sb-stat-l">Hands Today</span><span class="sb-stat-n" id="ls-hands">—</span></div>
+      <div class="sb-stat"><span class="sb-stat-l">Hands Played</span><span class="sb-stat-n" id="ls-hands">—</span></div>
       <div class="sb-stat"><span class="sb-stat-l" id="ls-chips-label">Chips in Play</span><span class="sb-stat-n" id="ls-chips">—</span></div>
     </div>
 
@@ -6106,7 +6034,7 @@ window._showVerifyBanner = function(user){
       <div class="ph">
         <div>
           <div class="ph-title">Cash Tables</div>
-          <div class="ph-sub">No Limit Hold'em · Pot Limit Omaha · Mixed</div>
+          <div class="ph-sub">No Limit Hold'em</div>
         </div>
         <button class="btn btn-o btn-sm">+ Join Waitlist</button>
       </div>
@@ -6124,7 +6052,7 @@ window._showVerifyBanner = function(user){
       <div id="tgrid"></div>
       <div class="tfoot">
         <div class="tf-bgs">
-          <span class="tf-bg">SSL Secured</span><span class="tf-bg">Licensed · RGL-2024-0847</span><span class="tf-bg">18+</span><span class="tf-bg">Provably Fair</span>
+          <span class="tf-bg">SSL Secured</span><span class="tf-bg">18+</span><span class="tf-bg">Fair Shuffles</span>
         </div>
         <div class="tf-lks">
           <span class="tf-lk" onclick="goReferral()">Refer a Friend</span><span class="tf-sep">·</span>
@@ -6188,7 +6116,6 @@ window._showVerifyBanner = function(user){
           <div class="fchips" id="filt-game">
             <div class="fchip on" onclick="toggleFilter('game',this,'all')">All</div>
             <div class="fchip" onclick="toggleFilter('game',this,'nlhe')">No Limit Hold'em</div>
-            <div class="fchip" onclick="toggleFilter('game',this,'plo')">Pot Limit Omaha</div>
             <div class="fchip" onclick="toggleFilter('game',this,'mixed')">Mixed</div>
           </div>
         </div>
@@ -6903,7 +6830,7 @@ window._showVerifyBanner = function(user){
       <p class="trust-lead">Last updated: March 2026 · We take your privacy seriously. Here's exactly what we collect and why.</p>
     </div>
     <div class="trust-doc" id="privacy-doc"></div>
-    <div class="trust-footer">Barrel Poker Ltd · Data Controller · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5f2f2d36293e3c261f2d30263e3339332a2c37713630">[email&#160;protected]</a></div>
+    <div class="trust-footer">Barrel Poker Ltd · Data Controller · <a href="mailto:privacy@barrelpoker.com">privacy@barrelpoker.com</a></div>
   </div>
 </div>
 
@@ -6917,7 +6844,7 @@ window._showVerifyBanner = function(user){
     <div class="trust-hero">
       <div class="trust-hero-icon">🪪</div>
       <h1 class="trust-h1">Identity Verification</h1>
-      <p class="trust-lead">Required to process withdrawals and deposits over $2,000. Documents are encrypted end-to-end.</p>
+      <p class="trust-lead">We will open this when redemptions become available.</p>
     </div>
     <div class="kyc-stepper" id="kyc-stepper">
       <div class="kyc-step active" id="kstep-1"><div class="kyc-step-num">1</div><div class="kyc-step-label">Personal Info</div></div>
@@ -6929,14 +6856,12 @@ window._showVerifyBanner = function(user){
       <div class="kyc-step" id="kstep-4"><div class="kyc-step-num">4</div><div class="kyc-step-label">Review</div></div>
     </div>
     <div class="kyc-body" id="kyc-body"></div>
-    <div class="trust-footer">256-bit SSL · Documents deleted after 90 days · SOC 2 compliant</div>
   </div>
 </div>
 
 
 <script>
-const RC_MONTHLY_CAP=5;
-const RC_BALANCE_CAP=5;  // RC claim locked when balance >= $5
+const RC_MAX_BALANCE=1; // free Barrel Chip only with $1.00 or less (the server decides)
 
 // ── Style string constants (DRY) ────────────────────────────────
 const CSS_STAT_BOX='background:var(--bg2);border:1px solid rgba(201,168,76,.08);border-radius:4px;padding:10px 12px';
@@ -7296,6 +7221,7 @@ async function _loadBonusStatus(){
     _bonusClaimed = !!data.claimed;
     _nextBonusAt  = data.nextClaimAt || null;
     _renderBonusPanel();
+    refreshRoyalClaim();
   } catch(_){}
 }
 
@@ -7304,7 +7230,7 @@ function _renderBonusPanel(){
   const btn = document.getElementById('claim-chips-btn');
   const dots = document.getElementById('streak-dots');
   const badge = document.getElementById('dd-badge');
-  const _rcEligible = _balRoyal < RC_BALANCE_CAP;
+  const _rcEligible = getDailyClaimStatus().available;
   const remainingMs = _nextBonusAt ? Math.max(0, _nextBonusAt - Date.now()) : 0;
   const onCooldown  = _bonusClaimed && remainingMs > 0;
   const countdown   = onCooldown ? _fmtBonusCountdown(remainingMs) : '';
@@ -7362,10 +7288,7 @@ async function claimBonus(){
       _balGold += 1250; updBal();
       playSound('win');
       let rcMsg = '';
-      if(_balRoyal < RC_BALANCE_CAP){
-        claimFreeRoyal();
-        rcMsg = ' + 1 Barrel Chip';
-      }
+      if(getDailyClaimStatus().available && await claimFreeRoyal(true)) rcMsg = ' + 1 Barrel Chip';
       showWB('🎁 Daily Bonus!','1,250 Gold Chips'+rcMsg+' added — next bonus in 24h.', 1250);
       _renderBonusPanel();
       addNotif('social','🎁','gold','<b>Daily Bonus:</b> 1,250 Gold Chips'+rcMsg+' claimed!');
@@ -8176,9 +8099,12 @@ function _rimPos(idx, n, wrap){
     return customAll[idx];
   }
 
-  // No admin-calibrated positions and no legacy SVG rim — seat placement
-  // needs at least one of these, so return an off-screen zero.
-  return {px:0,py:0,cx:0,cy:0,scaleFactor:1,zIdx:500};
+  // The admin layout hasn't loaded (or was never uploaded): spread the seats
+  // around an oval, with you at the bottom.
+  const W=wrap.offsetWidth||900, H=wrap.offsetHeight||540;
+  const a=Math.PI/2 + idx*2*Math.PI/Math.max(n,1);
+  const py=H*0.5 + Math.sin(a)*H*0.36;
+  return {px:W*0.5 + Math.cos(a)*W*0.36, py, cx:W*0.5, cy:H*0.5, scaleFactor:1, zIdx:500+Math.round(py)};
 }
 
 
@@ -8826,7 +8752,6 @@ function updateActionButtons(){
     // In backend mode: toCall > 0 means BB to call, and bet==0 means UTG position
     let canStraddle = false;
     if (_backendActive) {
-      const meFresh = newSeats ? newSeats[0] : you;
       // Can straddle if: preflop, your turn, current max bet = BB, you haven't bet yet
       canStraddle = _handPhase === 0 && you?.act &&
         Math.abs(currentBet - BB_AMT) < 0.01 && (you?.bet || 0) === 0;
@@ -8932,6 +8857,7 @@ function startTimer(idx){
 
   const isYou = SEATS[idx].you;
   // In backend mode all players get the full timer (20s) — bots don't exist
+  window._extraTurnSecs = 0;
   let t = (_backendActive && !isYou) ? PLAYER_TURN_SECS : (isYou ? PLAYER_TURN_SECS : BOT_TURN_SECS);
 
   // Show/hide pre-action checkboxes vs action buttons
@@ -8958,7 +8884,7 @@ function startTimer(idx){
   }
 
   _timerInterval = setInterval(()=>{
-    t--;
+    t += (window._extraTurnSecs||0) - 1; window._extraTurnSecs = 0;
     _updateTimerUI(t, isYou);
 
     if(t <= 0){
@@ -10334,8 +10260,6 @@ const CHIP_PACKAGES=[
 const PM_META={
   card:  {icon:'💳', label:'Credit / Debit',     sub:'Visa · Mastercard · Amex', instant:true},
   apple: {icon:'📱', label:'Apple / Google Pay', sub:'Instant · No fees',        instant:true},
-  crypto:{icon:'₿',  label:'Crypto',             sub:'BTC · ETH · USDC',         instant:false},
-  bank:  {icon:'🏦', label:'Bank Transfer',       sub:'ACH · Wire (1–3 days)',    instant:false},
 };
 
 let _cPM=null, _cPkg=null, _cCustom=0;
@@ -10516,21 +10440,6 @@ function cashierStep3(){
           : '<span style="font-size:9px;background:rgba(255,255,255,.06);padding:4px 10px;border-radius:3px">VISA</span><span style="font-size:9px;background:rgba(255,255,255,.06);padding:4px 10px;border-radius:3px">Mastercard</span><span style="font-size:9px;background:rgba(255,255,255,.06);padding:4px 10px;border-radius:3px">Amex</span>'}
       </div>
     </div>`;
-  } else if(_cPM==='crypto'){
-    formHTML=`<div style="text-align:center;padding:12px 0 18px">
-      <div style="font-size:11px;color:var(--txd);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">Send exact amount to</div>
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.18);border-radius:4px;padding:12px;font-family:monospace;font-size:11px;color:var(--gold);word-break:break-all;margin-bottom:10px">
-        bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh
-      </div>
-      <div style="font-size:10px;color:var(--txd)">Send <b style="color:var(--tx)">$${usd} USD</b> in BTC · ETH · USDC</div>
-    </div>`;
-  } else if(_cPM==='bank'){
-    formHTML=`<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:14px;margin-bottom:4px">
-      ${[['Account name','Barrel Poker Ltd'],['Routing','021000021'],['Account','8847291034'],['Reference','BRL-'+Math.floor(Math.random()*900000+100000)]].map(([k,v])=>`
-        <div style="display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)">
-          <span style="color:var(--txd)">${k}</span><span style="color:var(--tx);font-family:monospace">${v}</span>
-        </div>`).join('')}
-    </div>`;
   }
 
   document.getElementById('cashier-body').innerHTML=`
@@ -10552,7 +10461,7 @@ function cashierStep3(){
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn btn-ghost btn-sm" onclick="cashierStep2()" style="flex:0 0 auto">← Back</button>
       <button class="btn btn-gold" style="flex:1;padding:13px" onclick="cashierProcess()">
-        ${_cPM==='apple'?'Confirm with Face ID 🔒':_cPM==='crypto'?"I've Sent Payment":_cPM==='bank'?"I've Made the Transfer":`Pay $${usd} →`}
+        ${`Pay $${usd} →`}
       </button>
     </div>`;
 }
@@ -10592,16 +10501,6 @@ async function cashierProcess(){
     }
     return;
   }
-
-  // Crypto and bank → manual pending flow (unchanged)
-  document.getElementById('cashier-body').innerHTML=`
-    <div class="cashier-processing">
-      <div class="proc-spinner"></div>
-      <div style="color:var(--tx);font-size:14px;margin-bottom:6px">Submitting request…</div>
-      <div style="color:var(--txd);font-size:10px;letter-spacing:.5px">Confirming details</div>
-    </div>`;
-  document.getElementById('cashier-steps').style.display='none';
-  setTimeout(()=>cashierPending(gold, royal, usd), 2200);
 }
 
 function cashierSuccess(gold, royal, usd){
@@ -10642,25 +10541,6 @@ function cashierSuccess(gold, royal, usd){
 
   addNotif('promo','💳','gold','<b>Gold Pack purchased:</b> $'+usd+' → <b>'+gold.toLocaleString()+' Gold</b>'+(royal?' + <b>'+royal.toLocaleString()+' Barrel Chips</b> (promotional)':''));
 }
-
-function cashierPending(gold, royal, usd){
-  document.getElementById('cashier-body').innerHTML=`
-    <div class="cashier-success">
-      <div class="suc-icon">⏳</div>
-      <div style="color:var(--tx);font-size:16px;font-weight:600;margin-bottom:8px">Request Received</div>
-      <div style="color:var(--txd);font-size:11px;margin-top:6px;line-height:1.6">
-        ${_cPM==='bank'?'Bank transfer processing.<br>Chips credited within <b style="color:var(--tx)">1–3 business days</b>.':'Crypto payment pending.<br>Chips credited after <b style="color:var(--tx)">1 network confirmation</b>.'}
-      </div>
-      <div style="margin-top:14px;display:flex;gap:12px;justify-content:center">
-        <div style="text-align:center"><div style="color:#E8C040;font-size:13px">${gold.toLocaleString()}</div><div style="font-size:9px;color:var(--txd)">🟡 Gold pending</div></div>
-        ${royal?`<div style="text-align:center"><div style="color:var(--gold);font-size:13px">${royal.toLocaleString()}</div><div style="font-size:9px;color:var(--txd)">♦ BRL pending</div></div>`:''}
-      </div>
-    </div>
-    <button class="btn btn-gold" style="width:100%;padding:13px;margin-top:8px" onclick="closeOv('ov-cashier');cashierReset()">
-      Got It
-    </button>`;
-}
-
 
 function fmtCard(el){
   let v=el.value.replace(/\D/g,'').slice(0,16);
@@ -10923,9 +10803,8 @@ async function refreshLifetimeStats(){
     if(!d) return;
     const $ = id => document.getElementById(id);
     if($('lp-stat-hands'))     $('lp-stat-hands').textContent     = _abbrev(d.totalHands||0);
-    if($('lp-stat-redeemed'))  $('lp-stat-redeemed').textContent  = '$' + _abbrev(d.totalRedeemed||0);
     if($('ls-hands'))          $('ls-hands').textContent          = _abbrev(d.totalHands||0);
-    if($('ls-chips'))          $('ls-chips').textContent          = _abbrev(d.totalRedeemed||0);
+    if($('ls-chips'))          $('ls-chips').textContent          = _abbrev(d.chipsInPlay||0);
   } catch(e){ /* backend not reachable — stats stay at last value or 0 */ }
 }
 function _abbrev(n){
@@ -12265,7 +12144,7 @@ function buildRules(){
     ['2. Eligibility','The Sweepstakes is open only to legal residents of the United States (excluding Washington, Idaho, Michigan, Montana, Alabama, Colorado, Connecticut, Illinois, Louisiana, Maryland, New Jersey, New York, Tennessee, West Virginia, and Nevada, and wherever else prohibited by law) who are eighteen (18) years of age or older at the time of entry. Void where prohibited by law.<br><br>The following individuals are not eligible: officers, directors, employees, agents, and representatives of Barrel Poker Ltd, its parents, subsidiaries, and affiliated companies, and each of their immediate family members (spouses, parents, children, siblings and steps of each) and all persons living in the same household.<br><br>By participating, entrants agree to be bound by these Official Rules and by the decisions of the Sponsor, which are final in all matters relating to the Sweepstakes.'],
     ['3. Overview','Sponsor awards sweepstakes entries referred to as "Barrel Chips (BRL)" as set out in these Official Rules. Barrel Chips can only be used to play sweepstakes poker games for a chance to accumulate eligible Barrel Chips that can be redeemed for cash prizes ("Prize") subject to these Official Rules. Barrel Chips cannot be purchased under any circumstances. Gold Chips are a separate virtual currency used for non-sweepstakes (free-play) games only; Gold Chips have no redemption value and cannot be exchanged for prizes.'],
     ['4. Sweepstakes Entry Period','The Sweepstakes begins on the first day of the current month at 12:00:00 a.m. EST and is scheduled to end on the last day of the current month at 11:59:59 p.m. EST. Sponsor\'s computer is the official timekeeping device.'],
-    ['5. Odds of Winning','Odds of winning Barrel Chips will vary for each poker game and table based on the number of players, skill of play, and card distribution determined by a certified Random Number Generator (RNG). Sponsor reserves the right to change prize win rates and payout structures at any time. It is a Participant\'s responsibility to review prize information before each session.<br><br><strong>Cash Tables:</strong> Odds of winning any individual hand depend on card distribution (RNG-determined), number of players, and skill. No fixed odds can be stated for cash game play.<br><br><strong>Tournaments & Sit & Go:</strong> Odds of finishing in a prize position depend on field size, skill, and card distribution. Approximately the top 15% of the field receives a prize in standard tournaments. Exact payout structures are displayed on each tournament\'s detail page before entry.<br><br><strong>Daily Free Claim:</strong> Every eligible registered player who claims their daily Barrel Chips receives the stated amount. Odds of receiving the daily claim: 1 in 1 (guaranteed per 24-hour period, subject to eligibility).<br><br><strong>Mail-In Requests:</strong> Every valid mail-in request receives 5 Barrel Chips. Odds: 1 in 1 (guaranteed upon receipt of a valid, compliant request, limit per Section 6B below).'],
+    ['5. Odds of Winning','Odds of winning Barrel Chips will vary for each poker game and table based on the number of players, skill of play, and card distribution determined by a Random Number Generator (RNG). Sponsor reserves the right to change prize win rates and payout structures at any time. It is a Participant\'s responsibility to review prize information before each session.<br><br><strong>Cash Tables:</strong> Odds of winning any individual hand depend on card distribution (RNG-determined), number of players, and skill. No fixed odds can be stated for cash game play.<br><br><strong>Tournaments & Sit & Go:</strong> Odds of finishing in a prize position depend on field size, skill, and card distribution. Approximately the top 15% of the field receives a prize in standard tournaments. Exact payout structures are displayed on each tournament\'s detail page before entry.<br><br><strong>Daily Free Claim:</strong> Every eligible registered player who claims their daily Barrel Chips receives the stated amount. Odds of receiving the daily claim: 1 in 1 (one per 24-hour period, available only while the account balance is 1.00 Barrel Chip or less, including chips in play).<br><br><strong>Mail-In Requests:</strong> Every valid mail-in request receives 5 Barrel Chips. Odds: 1 in 1 (guaranteed upon receipt of a valid, compliant request, limit per Section 6B below).'],
     ['6. How to Collect Barrel Chips','To participate, you must have an active account with Barrel Poker. If you do not have an account, you can create one free of charge at www.barrelpoker.com. Once you have accessed the Platform, there are several ways for an eligible Participant to collect Barrel Chips:<br><br><strong>A. Free Bonus with Gold Chip Purchase:</strong> You may receive Barrel Chips as a bonus upon the purchase of specifically marked Gold Chip packages. The number of Barrel Chips included with each relevant Gold Chip purchase will be identified on the Platform. All purchases of Gold Chips are final and no refunds will be given. A purchase does not improve your odds of winning relative to free-entry players.<br><br><strong>B. Mail-In Entry:</strong> An Authorized Account Holder may receive 5 free Barrel Chips per valid mail-in request as follows:<br><br>(i) Address and mail a standard, white, one-sided, unfolded, unlined #10 envelope to: Barrel Poker Sweepstakes, PO Box 8472, Wilmington, DE 19801.<br>(ii) Handwrite your return address on the front of the envelope.<br>(iii) Include a standard, white, one-sided, unfolded, unlined 4×6 index card containing, in this order: one unique Postal Request Code (obtained via your Account page); your full legal name as shown on government-issued ID; your registered email address; your Barrel Poker username; your registered residential address; and the following handwritten statement: "Sweepstakes Entry! I wish to receive Barrel Chips to participate in the [Month] Sweepstakes offered by Barrel Poker Ltd. By submitting this request, I hereby declare that I have read, understood and agree to be bound by Barrel Poker\'s Terms of Use and these Official Rules." Sign and date the card in MM/DD/YYYY format immediately beneath the statement.<br>(iv) You must mail the envelope within 1 day of signing the card. Limit one (1) mail-in entry per outer envelope.<br>(v) All information must be handwritten and legible. Illegible entries are void at Sponsor\'s sole discretion.<br>(vi) The request must be posted from the same state as your verified residential address. Entries made by automated systems or third parties are void.<br>(vii) Maximum 100 mail-in requests per Sweepstakes Entry Period. Requests in excess of this limit are void and do not carry over.<br>(viii) A Postal Request Code is a unique 12-digit code obtained via your Account page. Each code is single-use and expires 30 days after display. A Postal Request Code may only be used by the account holder who generated it.<br>(ix) Sponsor is not responsible for lost, late, incomplete, invalid, or misdirected requests.<br><br><strong>C. Daily Free Claim:</strong> Registered players may claim a set amount of Barrel Chips free of charge once every 24 hours via the in-app daily claim button, subject to eligibility.'],
     ['7. Using Barrel Chips to Play Poker','Participants with Barrel Chips may use them to play sweepstakes poker games on the Platform (Cash Tables, Sit & Go, and Tournaments) for a chance to win additional Barrel Chips. Only games played with Barrel Chips provide the opportunity to win Barrel Chips that may be redeemed for prizes.<br><br>Barrel Chips accumulated through poker game play may be redeemed for a prize subject to these Rules. Barrel Chips possess no real monetary value and may only be used to request a prize redemption to be approved and processed by the Sponsor.<br><br>Entrant must be the Authorized Account Holder of the email address registered to their account. The "Authorized Account Holder" is the natural person to whom the email address is assigned by an internet service provider or other organization responsible for assigning email addresses for the associated domain.<br><br>The use of automated or systematic methods of play is strictly prohibited. Chip dumping, collusion, multi-accounting, and other forms of cheating are not permitted and may result in immediate account closure and forfeiture of all Barrel Chips, in the sole discretion of Sponsor.<br><br>Sponsor\'s decisions as to the administration and operation of the Sweepstakes and the amount of winnings are final and binding.<br><br>Barrel Chips obtained via free methods (Section 6B or 6C) must be used in at least one Barrel Chip game before they are eligible toward a prize redemption request.'],
     ['8. Verification & Confirmation','POTENTIAL SWEEPSTAKES WINNERS ARE SUBJECT TO VERIFICATION BY SPONSOR AND THE DECISIONS OF SPONSOR ARE FINAL AND BINDING IN ALL MATTERS. A PARTICIPANT IS NOT A WINNER OF ANY PRIZE, EVEN IF THE PLATFORM INDICATES THEY ARE, UNLESS AND UNTIL THE PARTICIPANT\'S ELIGIBILITY HAS BEEN VERIFIED AND THE PARTICIPANT HAS FULLY COMPLIED WITH THESE OFFICIAL RULES.<br><br>Participants may be required to successfully complete a Know-Your-Customer ("KYC") verification process to validate eligibility before redeeming any Prize. This may include, but is not limited to, providing proof of a valid government-issued photo ID, proof of address, and validation of Social Security Number (SSN).<br><br>If a potential winner cannot be contacted, fails to complete required affidavits or declarations within the required time, fails to comply with these Official Rules, or if the Prize notification is returned as undeliverable, that potential winner forfeits the Prize.'],
@@ -12296,42 +12175,11 @@ function initRedeem(){
   if(rc) rc.textContent=_balRoyal+' Barrel Chips';
 }
 
-function selectRedeemMethod(el,method){
-  _redeemMethod=method;
-  document.querySelectorAll('#redeem-method-grid .csh-pack-row').forEach(r=>r.classList.remove('sel'));
-  el.classList.add('sel');
-  document.getElementById('redeem-form').style.display='block';
-  ['bank','paypal','gc'].forEach(m=>{
-    const f=document.getElementById('redeem-'+m+'-fields');
-    if(f) f.style.display=(m===method||(m==='gc'&&method==='giftcard'))?'block':'none';
-  });
-}
 
-function updateRedeemCalc(val){
-  const n=parseFloat(val)||0;
-  const el=document.getElementById('redeem-calc');
-  if(!el) return;
-  if(n<10){ el.textContent='Minimum redemption is 10 Barrel Chips ($10.00)'; el.style.color='#E87070'; return; }
-  if(n>_balRoyal){ el.textContent='Insufficient Barrel Chips balance'; el.style.color='#E87070'; return; }
-  el.textContent=`${n} Barrel Chips → $${n.toFixed(2)} USD`; el.style.color='var(--grn)';
-}
 
-function submitRedeem(){
-  const amt=parseFloat(document.getElementById('redeem-amount').value)||0;
-  if(amt<10){ showRGConfirm('Minimum redemption is 10 Barrel Chips.'); return; }
-  if(amt>_balRoyal){ showRGConfirm('Insufficient Barrel Chips balance.'); return; }
-  if(!_redeemMethod){ showRGConfirm('Please select a redemption method.'); return; }
-  // KYC gate — in production check real KYC status
-  if(!_kycVerified){
-    showRGConfirm('Identity verification (KYC) required before redemption. Redirecting to verification...');
-    setTimeout(()=>goKYC(), 1200);
-    return;
-  }
-  _balRoyal-=amt; updBal();
-  TXNS.unshift({icon:'💸',label:'Barrel Chips Redeemed',table:'',amt:-amt,ts:'Just now'});
-  showRGConfirm(`Redemption of $${amt.toFixed(2)} submitted! Processing in 1–3 business days.`);
-  setTimeout(()=>goLobby(),1500);
-}
+
+
+
 
 // ── SESSION TIMER ──────────────────────────────────────────────────
 let _sessionTimer = null;
@@ -12365,53 +12213,89 @@ startSessionTimer();
 
 // ── SWEEPSTAKES FREE CLAIM ─────────────────────────────────────────
 let _lastGoldClaim  = 0;
-let _lastRoyalClaim = 0;
 const GOLD_DAILY  = 25000; // Gold Chips
 const ROYAL_DAILY = 1;    // 1 Barrel Chip = $1 value — free daily
 
-function getRCMonthlyUsed(){
-  const key='rf_rc_monthly_'+new Date().toISOString().slice(0,7);
-  return parseInt(localStorage.getItem(key)||'0');
-}
-function addRCMonthlyUsed(n){
-  const key='rf_rc_monthly_'+new Date().toISOString().slice(0,7);
-  localStorage.setItem(key,(getRCMonthlyUsed()+n).toString());
+
+
+
+// The server decides who can claim and when; these only mirror it.
+let _nextRoyalClaimAt = 0;
+async function refreshRoyalClaim(){
+  const token=localStorage.getItem('rf_token');
+  if(!token) return;
+  try {
+    const d=await (await fetch(BACKEND_URL+'/api/auth/rc-claim/status',{headers:{'Authorization':'Bearer '+token}})).json();
+    if(d.ok) _nextRoyalClaimAt=d.nextClaimAt||0;
+  } catch(_){}
+  updateRCWidget(); updateDailyClaimBtn(); _renderBonusPanel();
 }
 
-async function claimFreeRoyal(){
-  const now=Date.now(), COOLDOWN=24*60*60*1000;
-  const elapsed=now-parseInt(localStorage.getItem('rf_last_royal_claim')||'0');
-  if(elapsed<COOLDOWN){
-    const h=Math.floor((COOLDOWN-elapsed)/3600000), m=Math.floor(((COOLDOWN-elapsed)%3600000)/60000);
-    showRGConfirm('Already claimed today. Next claim in '+h+'h '+m+'m.'); return;
+// Returns true if a chip was added. `quiet` is for the combined daily bonus,
+// which shows its own message.
+async function claimFreeRoyal(quiet){
+  const say=m=>{ if(quiet!==true) showRGConfirm(m); };
+  const token=localStorage.getItem('rf_token');
+  if(!token){ say('Please log in to claim your free chip.'); return false; }
+  let d;
+  try {
+    d=await (await fetch(BACKEND_URL+'/api/auth/rc-claim',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}})).json();
+  } catch(e){ say('Could not reach server — please try again.'); return false; }
+  _nextRoyalClaimAt=d.nextClaimAt||0;
+  if(!d.ok){
+    updateRCWidget(); updateDailyClaimBtn();
+    const st=getDailyClaimStatus();
+    say(d.reason==='cooldown' ? 'Already claimed. Next free chip in '+st.label+'.' : (d.error||'Could not claim — please try again.'));
+    return false;
   }
-  if(_balRoyal>=RC_BALANCE_CAP){
-    showRGConfirm('Balance is $'+_balRoyal.toFixed(2)+' RC. Free claims are only available when your balance is below $'+RC_BALANCE_CAP+'. Play some hands first!'); return;
-  }
-  // Persist to DB first — only commit UI and cooldown on success
-  const _rcTok = localStorage.getItem('rf_token');
-  if (_rcTok) {
-    try {
-      const res = await fetch(BACKEND_URL+'/api/auth/rc-claim',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+_rcTok}});
-      if (!res.ok) { showRGConfirm('Could not claim RC — please try again.'); return; }
-    } catch(e) { showRGConfirm('Could not reach server — please try again.'); return; }
-  }
-  localStorage.setItem('rf_last_royal_claim',now.toString());
-  _lastRoyalClaim=now;
-  closeOv('ov-cashier'); _balRoyal+=ROYAL_DAILY; updBal();
+  _setServerBalances(d.balance, null);
   TXNS.unshift({icon:'♦',label:'Daily BRL Claim',table:'',amt:+ROYAL_DAILY,ts:'Just now'});
-  showWB('♦ Barrel Chip Claimed!','1 RC added · Come back tomorrow for another free chip!',ROYAL_DAILY); setTimeout(updateRCWidget,100);
+  if(quiet!==true){
+    closeOv('ov-cashier');
+    showWB('♦ Barrel Chip Claimed!','1 Barrel Chip added · Next one in 24 hours',ROYAL_DAILY);
+  }
+  setTimeout(updateRCWidget,100);
+  return true;
+}
+
+// The free daily claim button inside the cashier.
+function updateDailyClaimBtn(){
+  const btn=document.getElementById('daily-claim-btn');
+  if(!btn) return;
+  const status=getDailyClaimStatus();
+  btn.disabled=!status.available;
+  btn.style.opacity=status.available?'1':'.5';
+  const label=document.getElementById('daily-claim-label'), sub=document.getElementById('daily-claim-sub');
+  if(label) label.textContent=status.available?'+1 Barrel Chip':status.label;
+  if(sub) sub.textContent=status.available?'Free · resets daily':status.sub;
+}
+function handleDailyClaimClick(){ claimFreeRoyal(); }
+
+// Nav buttons
+function switchMode(mode){
+  setMode(mode);
+  document.getElementById('nm-royal')?.classList.toggle('on', mode==='royal');
+  document.getElementById('nm-gold')?.classList.toggle('on', mode==='gold');
+}
+function goProfile(){
+  const me=localStorage.getItem('rf_username');
+  if(me && localStorage.getItem('rf_token')) goPlayerProfile(me);
+  else showView('v-login');
+}
+function leaveSNGLobby(){
+  const m=document.getElementById('sng-lobby-modal');
+  if(m) m.style.display='none';
+  closeSNGRegModal(); // also gives the buy-in back
 }
 
 function getDailyClaimStatus(){
-  const COOLDOWN = 24 * 60 * 60 * 1000;
-  const lastClaim = parseInt(localStorage.getItem('rf_last_royal_claim')||'0');
-  const elapsed = Date.now() - lastClaim;
-  if(elapsed >= COOLDOWN) return {available:true, label:'Claim Now', sub:'Free daily Barrel Chip'};
-  const remaining = COOLDOWN - elapsed;
-  const h = Math.floor(remaining/3600000);
-  const m = Math.floor((remaining%3600000)/60000);
-  return {available:false, label:`${h}h ${m}m`, sub:'Until next claim'};
+  const left=_nextRoyalClaimAt-Date.now();
+  if(left>0){
+    const h=Math.floor(left/3600000), m=Math.floor((left%3600000)/60000);
+    return {available:false, label:`${h}h ${m}m`, sub:'Until next claim'};
+  }
+  if(_balRoyal>RC_MAX_BALANCE) return {available:false, label:'Not available', sub:'Only with $1.00 or less'};
+  return {available:true, label:'Claim Now', sub:'Free daily Barrel Chip'};
 }
 
 function openMailIn(){
@@ -12422,42 +12306,14 @@ function closeMailIn(){
   document.getElementById('ov-mailin').classList.remove('active');
 }
 function updateRCWidget(){
-  const btn = document.getElementById('rc-claim-sidebar-btn');
-  const desc = document.getElementById('rc-claim-desc');
-  const monthlyUsed = document.getElementById('rc-monthly-used');
-  const bar = document.getElementById('rc-monthly-bar');
+  const btn=document.getElementById('rc-claim-sidebar-btn');
+  const desc=document.getElementById('rc-claim-desc');
   if(!btn) return;
-  const used = getRCMonthlyUsed();
-  const status = getDailyClaimStatus();
-  if(monthlyUsed) monthlyUsed.textContent = used;
-  if(bar) bar.style.transform = 'scaleX('+Math.min(1, used/RC_MONTHLY_CAP)+')';
-
-  // Hide RC button when balance >= $1 (abuse prevention)
-  const shouldHide = _balRoyal >= RC_BALANCE_CAP;
-  btn.style.display = shouldHide ? 'none' : '';
-  const chipsBtn = document.getElementById('claim-chips-btn');
-  if(chipsBtn) chipsBtn.style.flex = shouldHide ? '1 1 100%' : '1';
-
-  if(!shouldHide){
-    if(status.available){
-      btn.textContent = '♦ Claim 1 RC';
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      if(desc) desc.textContent = '$1.00 redeemable · '+used+'/5 claimed this month';
-    } else {
-      btn.textContent = '⏰ '+status.label;
-      btn.disabled = true;
-      btn.style.opacity = '.5';
-      if(desc) desc.textContent = 'Next claim in '+status.label+' · '+used+'/5 this month';
-    }
-  } else {
-    if(desc){
-      if(used >= RC_MONTHLY_CAP)
-        desc.textContent = '5/5 RC claimed this month · Resets the 1st';
-      else
-        desc.textContent = 'Play down to $0 RC to unlock free daily chip';
-    }
-  }
+  const status=getDailyClaimStatus();
+  btn.textContent=status.available ? '♦ Claim 1 RC' : '⏰ '+status.label;
+  btn.disabled=!status.available;
+  btn.style.opacity=status.available?'1':'.5';
+  if(desc) desc.textContent=status.available ? 'One free Barrel Chip every 24 hours' : status.sub;
 }
 
 function copyMailAddress(){
@@ -12466,9 +12322,8 @@ function copyMailAddress(){
   showRGConfirm('Address copied to clipboard!');
 }
 function simulateMailInSubmit(){
-  // In production this logs the request and sends a confirmation email
   closeMailIn();
-  showWB('✉ Request Logged', 'We will process your mail-in within 7-14 business days of receipt. A confirmation email will be sent when your Barrel Chip is added.', 1);
+  showRGConfirm('Thanks. We can only act on your request once the letter arrives.');
 }
 // ══ LANDING PAGE ═══════════════════════════════════════════════════
 function renderLPTables(){
@@ -12547,15 +12402,12 @@ function lpScrollTo(id){
     const players = document.getElementById('lp-stat-players')?.textContent || '0';
     const tables  = document.getElementById('lp-stat-tables')?.textContent  || '0';
     const hands   = document.getElementById('lp-stat-hands')?.textContent   || '0';
-    const redeem  = document.getElementById('lp-stat-redeemed')?.textContent || '$0';
     const big   = document.getElementById('rf-live-big');
     const mt    = document.getElementById('rf-live-mini-tables');
     const mh    = document.getElementById('rf-live-mini-hands');
-    const mr    = document.getElementById('rf-live-mini-redeemed');
     if(big) big.textContent = players;
     if(mt)  mt.textContent  = tables;
     if(mh)  mh.textContent  = hands;
-    if(mr)  mr.textContent  = redeem;
   }
   setInterval(update, 5000);
   setTimeout(update, 1500);
@@ -12626,28 +12478,14 @@ function buildCookies(){
 }
 
 // ── PROVABLY FAIR VERIFY ───────────────────────────────────────────
-function verifyHand(){
-  const id=document.getElementById('fair-hand-id')?.value.trim();
-  const el=document.getElementById('fair-result');
-  if(!id||!el) return;
-  el.innerHTML='<span style="color:var(--txd)">Verifying...</span>';
-  setTimeout(()=>{
-    const seed=Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('');
-    const hash=Array.from({length:64},()=>Math.floor(Math.random()*16).toString(16)).join('');
-    el.innerHTML=`
-      <div style="padding:14px;background:rgba(93,200,150,.06);border:1px solid rgba(93,200,150,.2);border-radius:4px">
-        <div style="color:var(--grn);font-weight:600;margin-bottom:8px">✓ Hand Verified — No Manipulation Detected</div>
-        <div style="color:var(--txd);margin-bottom:4px"><b style="color:var(--tx)">Hand ID:</b> ${escHtml(id)}</div>
-        <div style="color:var(--txd);margin-bottom:4px"><b style="color:var(--tx)">Server seed hash:</b> <span style="font-family:monospace;font-size:9px">${hash}</span></div>
-        <div style="color:var(--txd);margin-bottom:4px"><b style="color:var(--tx)">Revealed seed:</b> <span style="font-family:monospace;font-size:9px">${seed}</span></div>
-        <div style="color:var(--txd);font-size:9px;margin-top:8px">SHA-256(revealed seed) matches the published hash. The deck order was committed before any player action.</div>
-      </div>`;
-  }, 800);
-}
+
 
 // ── DISPUTE FORM ───────────────────────────────────────────────────
 function submitDispute(){
-  showRGConfirm('Dispute submitted — reference #DSP-'+Math.floor(Math.random()*900000+100000)+'. We will respond within 24 hours.');
+  // Opens the player's own email app: there is no dispute inbox behind this page.
+  const v=id=>(document.getElementById(id)?.value||'').trim();
+  const body=`Username: ${v('disp-user')}\nHand or transaction ID: ${v('disp-id')}\nCategory: ${v('disp-cat')}\n\n${v('disp-desc')}`;
+  window.location.href='mailto:support@barrelpoker.com?subject='+encodeURIComponent('Dispute')+'&body='+encodeURIComponent(body);
 }
 
 // ══ RESPONSIBLE GAMBLING ═══════════════════════════════════════════
@@ -12823,7 +12661,7 @@ function buildPrivacyDoc(){
     ['5. Your Rights','If you are a California resident, you have rights under the CCPA/CPRA. If you reside in another state with a comprehensive consumer-privacy law (e.g. Colorado, Connecticut, Utah, Virginia), analogous rights apply. Submit requests to privacy@barrelpoker.com.',
      ['Right to know — request a copy of the personal information we hold about you.','Right to correct — correct inaccurate information.','Right to delete — request deletion, subject to legal-retention obligations (KYC/AML, tax).','Right to opt out — of the sale or sharing of personal information (we do not sell personal information).','Right to non-discrimination — for exercising your privacy rights.']],
     ['6. Cookies','We use essential cookies to operate the Service, and optional analytics cookies to understand usage. You can manage cookie preferences in Settings.',[]],
-    ['7. Security','All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We are SOC 2 Type II certified and undergo annual penetration testing.',[]],
+    ['7. Security','All data is encrypted in transit (TLS 1.3) and at rest (AES-256).',[]],
     ['8. Contact','For privacy enquiries: privacy@barrelpoker.com · Barrel Poker Ltd, PO Box 8472, Wilmington, DE 19801, USA.',[]],
   ];
   el.innerHTML=sections.map(([h,p,list])=>`
@@ -12837,127 +12675,23 @@ function buildPrivacyDoc(){
 // ══ KYC MULTI-STEP FLOW ════════════════════════════════════════════
 let _kycStep=1, _kycData={};
 
-function kycStep(n){
-  _kycStep=n;
-  [1,2,3,4].forEach(i=>{
-    const el=document.getElementById('kstep-'+i);
-    if(!el) return;
-    el.classList.toggle('active', i===n);
-    el.classList.toggle('done', i<n);
-  });
+function kycStep(){
+  // There is no document handling yet, so don't ask anyone for theirs.
+  const stepper=document.getElementById('kyc-stepper');
+  if(stepper) stepper.style.display='none';
   const body=document.getElementById('kyc-body');
-  if(!body) return;
-
-  if(n===1){
-    body.innerHTML=`<div class="kyc-panel">
-      <div class="kyc-panel-title">Personal Information</div>
-      <div class="rg-row"><label class="rg-label">Full legal name</label><input class="rg-input" id="kyc-name" placeholder="As shown on government ID" style="width:100%;box-sizing:border-box"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
-        <div class="rg-row"><label class="rg-label">Date of birth</label><input class="rg-input" id="kyc-dob" type="date"></div>
-        <div class="rg-row"><label class="rg-label">Nationality</label>
-          <select class="rg-input" id="kyc-nat" style="appearance:none">
-            <option value="">Select country</option>
-            <option>United Kingdom</option><option>Canada</option><option>Australia</option>
-            <option>Germany</option><option>Sweden</option><option>Japan</option><option>Other</option>
-          </select>
-        </div>
-      </div>
-      <div class="rg-row" style="margin-top:10px"><label class="rg-label">Residential address</label><input class="rg-input" id="kyc-addr" placeholder="Full address" style="width:100%;box-sizing:border-box"></div>
-      <div class="kyc-nav">
-        <button class="btn btn-gold" style="flex:1;padding:12px" onclick="kycNext(1)">Continue →</button>
-      </div>
-    </div>`;
-  } else if(n===2){
-    body.innerHTML=`<div class="kyc-panel">
-      <div class="kyc-panel-title">Government-Issued ID</div>
-      <p class="trust-card-body">Upload a clear photo of your passport, national ID card, or driver's licence. Both sides required for ID cards.</p>
-      <div class="rg-chips-row" style="margin-bottom:16px">
-        <div class="rg-chip active" onclick="rgSelectChip(this,'doctype')">Passport</div>
-        <div class="rg-chip" onclick="rgSelectChip(this,'doctype')">National ID</div>
-        <div class="rg-chip" onclick="rgSelectChip(this,'doctype')">Driver's Licence</div>
-      </div>
-      <div class="kyc-upload-zone" onclick="kycFakeUpload('id-front')">
-        <div class="kyc-upload-icon" id="id-front-icon">📄</div>
-        <div class="kyc-upload-label" id="id-front-label">Front of document</div>
-        <div class="kyc-upload-sub">JPG, PNG or PDF · max 8MB</div>
-      </div>
-      <div class="kyc-upload-zone" onclick="kycFakeUpload('id-back')">
-        <div class="kyc-upload-icon" id="id-back-icon">📄</div>
-        <div class="kyc-upload-label" id="id-back-label">Back of document</div>
-        <div class="kyc-upload-sub">Not required for passports</div>
-      </div>
-      <div class="kyc-nav">
-        <button class="btn btn-ghost btn-sm" onclick="kycStep(1)">← Back</button>
-        <button class="btn btn-gold" style="flex:1;padding:12px" onclick="kycNext(2)">Continue →</button>
-      </div>
-    </div>`;
-  } else if(n===3){
-    body.innerHTML=`<div class="kyc-panel">
-      <div class="kyc-panel-title">Proof of Address</div>
-      <p class="trust-card-body">Upload a bank statement, utility bill, or official letter issued within the last 3 months, showing your name and residential address.</p>
-      <div class="kyc-upload-zone" onclick="kycFakeUpload('poa')">
-        <div class="kyc-upload-icon" id="poa-icon">📃</div>
-        <div class="kyc-upload-label" id="poa-label">Proof of address document</div>
-        <div class="kyc-upload-sub">JPG, PNG or PDF · max 8MB · issued within 3 months</div>
-      </div>
-      <div class="kyc-nav">
-        <button class="btn btn-ghost btn-sm" onclick="kycStep(2)">← Back</button>
-        <button class="btn btn-gold" style="flex:1;padding:12px" onclick="kycNext(3)">Continue →</button>
-      </div>
-    </div>`;
-  } else if(n===4){
-    body.innerHTML=`<div class="kyc-panel">
-      <div class="kyc-panel-title">Review & Submit</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px">
-        ${[['Full name','As provided'],['Date of birth','As provided'],['Document type','Passport'],['Address proof','Uploaded'],['ID document','Uploaded']].map(([k,v])=>`
-          <div style="display:flex;justify-content:space-between;font-size:11px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
-            <span style="color:var(--txd)">${k}</span>
-            <span style="color:var(--grn)">✓ ${v}</span>
-          </div>`).join('')}
-      </div>
-      <div class="rg-info-box" style="margin-bottom:18px">🔐 Your documents are encrypted with AES-256 and handled by our verified KYC partner. Review typically takes 1–2 business days.</div>
-      <div class="kyc-nav">
-        <button class="btn btn-ghost btn-sm" onclick="kycStep(3)">← Back</button>
-        <button class="btn btn-gold" style="flex:1;padding:12px" onclick="kycSubmit()">Submit for Review</button>
-      </div>
-    </div>`;
-  }
-}
-
-function kycNext(step){
-  // Light validation on step 1
-  if(step===1){
-    const name=document.getElementById('kyc-name')?.value.trim();
-    const dob=document.getElementById('kyc-dob')?.value;
-    if(!name||!dob){ showRGConfirm('Please fill in all required fields.'); return; }
-  }
-  kycStep(step+1);
-}
-
-function kycFakeUpload(id){
-  const iconEl=document.getElementById(id+'-icon');
-  const labelEl=document.getElementById(id+'-label');
-  if(iconEl) iconEl.textContent='✅';
-  if(labelEl){labelEl.textContent='File uploaded successfully'; labelEl.style.color='var(--grn)';}
-}
-
-function kycSubmit(){
-  _kycVerified = true; // unlock redemption
-  const body=document.getElementById('kyc-body');
-  body.innerHTML=`<div class="kyc-panel kyc-success">
-    <div class="kyc-success-icon">🎉</div>
-    <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--tx);margin-bottom:8px">Verification Submitted</div>
-    <p style="font-size:12px;color:var(--txd);line-height:1.8;max-width:360px;margin:0 auto 24px">
-      Our team will review your documents within 1–2 business days. You'll receive an email at your registered address when it's approved.
-    </p>
-    <div class="rg-info-box" style="max-width:360px;margin:0 auto 24px">Reference: <b style="color:var(--gold)">KYC-${Math.floor(Math.random()*900000+100000)}</b></div>
-    <button class="btn btn-gold" style="padding:12px 32px" onclick="goLobby()">Back to Lobby</button>
+  if(body) body.innerHTML=`<div class="kyc-panel">
+    <div class="kyc-panel-title">Not available yet</div>
+    <p class="trust-card-body">Identity verification has not opened. You do not need to do anything, and we will never ask you to email your documents.</p>
+    <div class="kyc-nav"><button class="btn btn-gold" style="flex:1;padding:12px" onclick="goLobby()">Back to Lobby</button></div>
   </div>`;
-  [1,2,3,4].forEach(i=>{
-    const el=document.getElementById('kstep-'+i);
-    if(el){el.classList.remove('active');el.classList.add('done');}
-  });
 }
+
+
+
+
+
+
 function toggleSbMore(){
   const btn = document.getElementById('sb-more-btn');
   const wrap = document.getElementById('sb-more-wrap');
@@ -13433,9 +13167,10 @@ function _handleURLTokens(){
       headers:{'Authorization':'Bearer '+token}
     }).then(r=>r.json()).then(d=>{
       if(d.ok){
-        _balGold  += (d.gold  || 0);
-        _balRoyal += (d.royal || 0);
-        updBal();
+        // Ask for the real balance: it may already include this purchase.
+        fetch(BACKEND_URL+'/api/auth/me',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json()).then(m=>{
+          if(m.ok) _setServerBalances(m.user.chips, m.user.goldChips);
+        }).catch(()=>{});
         playSound('chip');
         showToast('Payment confirmed! Chips added to your account.');
         addNotif('promo','💳','gold','<b>Gold Pack purchased:</b> $'+d.usd+' → <b>'+(d.gold||0).toLocaleString()+' Gold</b>'+(d.royal?' + <b>'+d.royal+' Barrel Chips</b> (promotional)':''));
@@ -13693,6 +13428,8 @@ window.openOv = function(id){
 // ══════════════════════════════════════════════════════════════════════════
 // ── SESSION HISTORY ────────────────────────────────────────────────────────
 var HIST = [];
+var _playerHands = 0; // hands you have played this visit
+var AV_COLORS = ['#3A2A5A','#2A3D5A','#5A2A3A','#2A5A44','#5A4A2A'];
 var _histTab = 'sessions';
 var _currentSessionId = null;
 var _sessionStartChips = 0;
@@ -14219,6 +13956,13 @@ function backendLeaveTable() {
 
 const escHtml = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
+// Show balances exactly as the server reports them. Pass null to leave one alone.
+function _setServerBalances(royal, gold){
+  if(typeof royal==='number'){ _balRoyal=royal; localStorage.setItem('rf_chips_cache', royal); }
+  if(typeof gold==='number'){ _balGold=gold; localStorage.setItem('rf_gold_cache', gold); }
+  _bal = _mode==='gold' ? _balGold : _balRoyal;
+  updBal();
+}
 socket.on('chipsReturned', ({ balance, currency }) => {
   // Sync UI balance to authoritative server value (covers off-table + returned stack).
   // Server tags the currency so we credit the right wallet.
@@ -14380,14 +14124,17 @@ socket.on('handResult', (result) => {
   console.log('[Socket] handResult:', result);
   const amt = typeof result.amount === 'number' ? result.amount.toFixed(2) : result.amount;
   // Store in real hand history
-  const isWin  = result.winner === myName;
+  // `net` is what each player won or lost. You aren't in it if you sat the hand out.
+  const played = !result.net || myName in result.net;
+  const myNet  = result.net ? (result.net[myName]||0) : (result.winner===myName ? +result.amount : 0);
+  const isWin  = myNet > 0;
   const now    = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  HIST.unshift({ table: _buyinTable + ' · Hand #' + (HIST.length+1), hand: result.hand||'', profit: isWin ? +result.amount : -(result.amount||0), time: now });
+  if (played) HIST.unshift({ table: _buyinTable + ' · Hand #' + (HIST.length+1), hand: result.hand||'', profit: myNet, time: now });
   if (HIST.length > 50) HIST.pop();
-  TXNS.unshift({ icon: isWin?'🏆':'💸', label: isWin?'Hand Win':'Hand Lost', table: _buyinTable||'Table', amt: isWin?+result.amount:-(result.amount||0), ts: 'Just now' });
+  if (played) TXNS.unshift({ icon: isWin?'🏆':'💸', label: isWin?'Hand Win':'Hand Lost', table: _buyinTable||'Table', amt: myNet, ts: 'Just now' });
   if (TXNS.length > 50) TXNS.pop();
   // Update hands played stat
-  _playerHands++;
+  if (played) _playerHands++;
   const statEl = document.getElementById('stat-hands-played');
   if (statEl) statEl.textContent = _playerHands.toLocaleString();
   // Add to recent pots feed
@@ -14509,9 +14256,9 @@ socket.on('tournBlindUp', ({ tournId, level, sb, bb, ante }) => {
 });
 
 // ── MTT: server-driven registration lifecycle ───────────────────────────
-socket.on('tournRegistered', ({ tournId, registered, balance }) => {
+socket.on('tournRegistered', ({ tournId, registered, balance, currency }) => {
   _mttRegistered[tournId] = true;
-  if (typeof balance === 'number') { _balRoyal = balance; updBal(); }
+  if (typeof balance === 'number') { _setServerBalances(currency==='gold'?null:balance, currency==='gold'?balance:null); updBal(); }
   const t = MTTS.find(m => m.id === tournId);
   if (t) t.registered = registered;
   closeOv('ov-mtt');
@@ -14523,9 +14270,9 @@ socket.on('tournRegistered', ({ tournId, registered, balance }) => {
   setTimeout(() => d.remove(), 4000);
 });
 
-socket.on('tournUnregistered', ({ tournId, balance }) => {
+socket.on('tournUnregistered', ({ tournId, balance, currency }) => {
   delete _mttRegistered[tournId];
-  if (typeof balance === 'number') { _balRoyal = balance; updBal(); }
+  if (typeof balance === 'number') { _setServerBalances(currency==='gold'?null:balance, currency==='gold'?balance:null); updBal(); }
   closeOv('ov-mtt');
   fetchTournaments();
   showToast('Unregistered — buy-in refunded');
@@ -14624,8 +14371,8 @@ socket.on('tournBubbleSync', ({ tournId, tableId, waiting }) => {
   if (waiting) addNotif('game','🫧','gold','Bubble — waiting for other tables to finish this hand');
 });
 // Successful re-entry confirmation
-socket.on('tournReentered', ({ tournId, reentryCount, balance }) => {
-  if (typeof balance === 'number') { _balRoyal = balance; updBal(); }
+socket.on('tournReentered', ({ tournId, reentryCount, balance, currency }) => {
+  if (typeof balance === 'number') { _setServerBalances(currency==='gold'?null:balance, currency==='gold'?balance:null); updBal(); }
   _tournReentryOffered = false;
   showToast('🔄 Re-entered! (entry #' + (reentryCount + 1) + ')');
   addNotif('game','🔄','gold','Re-entered tournament');
@@ -14932,7 +14679,7 @@ socket.on('connect', () => {
   // _wasConnectedBefore resets to false on every page load, so a refresh
   // always lands the player in the lobby cleanly instead of forcing them
   // back into a game they may not want to re-enter.
-  if (_wasConnectedBefore && _connectedTableId && !_backendActive) {
+  if (_wasConnectedBefore && _connectedTableId && !_backendActive && !_sngMode) {
     const savedBuyIn = parseFloat(sessionStorage.getItem('rf_last_buyin')) || 100;
     const myName     = localStorage.getItem('rf_username') || 'HighRoller';
     console.log('[Socket] Network reconnect — rejoining', _connectedTableId);
@@ -15315,6 +15062,7 @@ socket.on('timeBankStatus', ({ remaining }) => {
 });
 
 socket.on('timeBankUsed', ({ player, secondsAdded, bankRemaining }) => {
+  window._extraTurnSecs = (window._extraTurnSecs||0) + secondsAdded;
   showToast(`⏱ ${player} uses time bank (+${secondsAdded}s)`);
   addNotif('game','⏱','blue',`<b>${escHtml(player)}</b> uses their time bank`);
 });
