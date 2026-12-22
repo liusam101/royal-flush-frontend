@@ -2692,6 +2692,7 @@ body.theme-crimson .mtt-card:hover { border-left-color: #E84A5F !important; }
 }
 
 .trust-page a[href^="mailto:"]{color:var(--gold)}
+body.in-tourn .cash-only{display:none!important}
 </style>
 
 <!-- TWEAKS PANEL -->
@@ -2898,9 +2899,9 @@ function _mttOrdinal(n){
   const s = ['th','st','nd','rd'], v = n % 100;
   return n + (s[(v-20)%10] || s[v] || s[0]);
 }
-function _mttMapStatus(st){
+function _mttMapStatus(st, t){
   if (st === 'scheduled' || st === 'registering') return 'upcoming';
-  if (st === 'running')  return 'running';
+  if (st === 'running') return t && t.lateRegMins > 0 && Date.now() < t.startTime + t.lateRegMins*60000 ? 'late' : 'running';
   if (st === 'finished' || st === 'cancelled') return 'finished';
   return 'upcoming';
 }
@@ -2931,7 +2932,7 @@ async function fetchTournaments(){
       name:          t.name,
       icon:          '\u{1F3C6}',
       schedule:      _mttSchedule(t.status, t.msUntilStart),
-      status:        _mttMapStatus(t.status),
+      status:        _mttMapStatus(t.status, t),
       _serverStatus: t.status,
       featured:      false,
       buyin:         Number(t.buyIn),
@@ -2941,12 +2942,13 @@ async function fetchTournaments(){
       registered:    t.registered,
       prizePool:     Number(t.prizePool || 0),
       startingStack: t.startingStack,
-      structure:     'No-Limit Hold’em · Freezeout',
+      structure:     'No-Limit Hold’em · ' + (t.reentriesAllowed ? t.reentriesAllowed + ' re-entr' + (t.reentriesAllowed>1?'ies':'y') + ' allowed' : 'Freezeout'),
+      playing:       !!t.iAmPlaying,
       blindMins:     t.blindMins,
-      lateRegMins:   0,
+      lateRegMins:   t.lateRegMins || 0,
       startTime:     t.startTime,
       currentLevel:  1,
-      playersLeft:   t.registered,
+      playersLeft:   t.remaining ?? t.registered,
       prizes:        (t.prizes || []).map(p => ({ place: _mttOrdinal(p.place), pct: p.pct, amount: Number(p.amount || 0) })),
       blinds:        _DEFAULT_MTT_BLINDS,
     }));
@@ -6173,7 +6175,7 @@ window._showVerifyBanner = function(user){
       <button class="btn btn-ghost btn-sm" id="snd-btn" onclick="toggleSound()" title="Sound">🔊</button>
       <button class="btn btn-ghost btn-sm" onclick="toggleChat()" title="Chat">💬</button>
       <button class="btn btn-ghost btn-sm" id="sitout-btn" onclick="toggleSitOut()" title="Sit out next hand">Sit Out</button>
-      <button class="btn btn-ghost btn-sm" onclick="openCashier()">+ Chips</button>
+      <button class="btn btn-ghost btn-sm cash-only" onclick="openCashier()">+ Chips</button>
     </div>
   </div>
   <div class="garena" id="garena">
@@ -6910,17 +6912,18 @@ let _activeSNGTournId = null; // backend tournament ID we're registered in
 
 const _sngStates = {};  // tournId → latest sngLobbyUpdate state
 
+var _sngCounts = {}; // players waiting, by Sit & Go
 function renderSNGList(){
   const el = document.getElementById('sng-list');
   if (!el) return;
   const SNGS = getSNGS();
   el.innerHTML = SNGS.map(t => {
-    const reg = _sngStates[t.id]?.registered || 0;
+    const reg = _sngCounts[t.id+'|'+(_mode==='gold'?'gold':'royal')] || 0;
     return `
     <div class="sng-card ${t.status||''}" onclick="openSNG('${t.id}')">
       <div style="flex:1">
         <div class="sng-name">${t.name} <span class="sng-pill waiting">OPEN</span></div>
-        <div class="sng-meta">${t.max} players · Top 2 paid · Real money</div>
+        <div class="sng-meta">${t.max} players · Top ${t.max>6?3:2} paid · ${_mode==='gold'?'Gold Chips':'Barrel Chips'}</div>
       </div>
       <div style="text-align:right">
         <div class="sng-buyin">${chip(t.buyIn)}</div>
@@ -6932,7 +6935,7 @@ function renderSNGList(){
 
 function openSNG(id){
   if (_backendActive) {
-    showToast('Leave the cash table first to join a Sit & Go.');
+    showToast('Leave your current table first to join a Sit & Go.');
     return;
   }
   const t = getSNGS().find(x => x.id === id);
@@ -6956,7 +6959,7 @@ function _showSNGRegModal(t){
     <div style="background:#0E1520;border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:32px;max-width:420px;width:100%;text-align:center">
       <div style="font-size:32px;margin-bottom:12px">🏆</div>
       <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold);margin-bottom:6px">${t.name}</div>
-      <div style="font-size:12px;color:var(--txd);margin-bottom:24px">${t.max}-player Sit & Go · Buy-in ${chip(t.buyIn)} · Top 2 paid</div>
+      <div style="font-size:12px;color:var(--txd);margin-bottom:24px">${t.max}-player Sit & Go · Buy-in ${chip(t.buyIn)} · Top ${t.max>6?3:2} paid</div>
       <div id="sng-reg-seats" style="display:flex;gap:8px;justify-content:center;margin-bottom:24px;flex-wrap:wrap">
         ${Array(t.max).fill(0).map((_,i)=>`<div class="seat-chip open" id="sng-seat-${i}" style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--txd)">•</div>`).join('')}
       </div>
@@ -6968,9 +6971,10 @@ function _showSNGRegModal(t){
 }
 
 function closeSNGRegModal(){
+  const joined = document.getElementById('sng-reg-modal')?.dataset.joined;
   document.getElementById('sng-reg-modal')?.remove();
-  // Unregister from tournament if we joined
-  if (_activeSNGTournId) {
+  // Unregister, but only if this window joined and it hasn't started
+  if (joined && _activeSNGTournId && !_tourn) {
     socket.emit('tournUnregister', { tournId: _activeSNGTournId });
     _activeSNGTournId = null;
   }
@@ -6993,7 +6997,7 @@ function joinSNG(sngId){
   });
 
   const btn = document.getElementById('sng-reg-btn');
-  if (btn) { btn.textContent = 'REGISTERED ✓'; btn.disabled = true; btn.style.opacity = '0.7'; }
+  if (btn) { btn.textContent = 'REGISTERING…'; btn.disabled = true; btn.style.opacity = '0.7'; }
   const status = document.getElementById('sng-reg-status');
   if (status) status.textContent = 'Waiting for players to fill...';
 
@@ -7128,18 +7132,16 @@ function _showMTTReadyBanner(t){
   banner.style.display = 'flex';
 }
 function _joinPendingMTT(){
-  if (!_pendingMTTReady) return;
-  const id = _pendingMTTReady;
-  _pendingMTTReady = null;
-  const banner = document.getElementById('mtt-ready-banner');
-  if (banner) banner.style.display = 'none';
-  if (_connectedTableId) {
-    socket.emit('leaveTable', { tableId: _connectedTableId });
-    _connectedTableId = null;
-    _backendActive = false;
+  const d=_pendingMTTReady;
+  _dismissPendingMTT();
+  if(!d) return;
+  if(_backendActive && _connectedTableId && !_sngMode){
+    // Give up the cash seat first (after the current hand, if you're in one).
+    _rejoinAfterLeave=d.tournId;
+    socket.emit('requestLeave', { tableId: _connectedTableId });
+    return;
   }
-  goLobby();
-  setTimeout(()=>{ if(typeof switchTab === 'function') switchTab('mtt'); openMTT(id); }, 200);
+  socket.emit('rejoinTournament', { tournId: d.tournId });
 }
 function _dismissPendingMTT(){
   _pendingMTTReady = null;
@@ -8391,6 +8393,21 @@ function calcRake(pot){
 function sbIdx(){ return (_btnIdx+1)%SEATS.length; }
 function bbIdx(){ return (_btnIdx+2)%SEATS.length; }
 
+// Draw the cards lying at each seat: yours face up, everyone else's face down,
+// nothing for players who aren't in the hand. Run at the start of every hand.
+function _drawSeatCards(){
+  if(!_backendActive) return;
+  const playing = _lastTableState && _lastTableState.phase!=='waiting' && _lastTableState.phase!=='starting';
+  SEATS.forEach((s,i)=>{
+    const el=document.getElementById(`felt-hole-${i}`);
+    if(!el) return;
+    if(s.you ? !HOLE[0]?.r : (!playing || s.folded)){ el.innerHTML=''; return; }
+    el.innerHTML = s.you
+      ? HOLE.map(c=>`<div class="card ${c.red?'red':'black'} dealt"><div class="ct">${c.r}<div class="cs">${c.s}</div></div><div class="cm">${c.s}</div><div class="cb">${c.r}<div class="cs">${c.s}</div></div></div>`).join('')
+      : '<div class="card back dealt"></div><div class="card back dealt"></div>';
+  });
+}
+
 // ── RENDER HOLE CARDS ─────────────────────────────────────────────
 function renderHole(){
   const yhole = document.getElementById('yhole');
@@ -8412,6 +8429,7 @@ function renderHole(){
     </div>`).join('');
   yhole.style.opacity = '1';
   if(typeof positionYHole === 'function') positionYHole();
+  _drawSeatCards();
 }
 function renderYHole(){ renderHole(); }
 
@@ -8505,7 +8523,19 @@ function startHand(){ if(_backendActive) return; // backend controls hand flow
 
 // ── CURRENCY HELPERS ──────────────────────────────────────────────
 // Returns the correct symbol + formatted amount for current mode
+// Chips at the table you are playing. Tournament chips are not money.
+function tableChip(n){
+  const num=Number(n)||0;
+  if(_sngMode) return num.toLocaleString();
+  if(_backendActive ? String(_connectedTableId).endsWith('-g') : _mode==='gold') return num.toLocaleString()+' 🟡';
+  return '$'+(num%1 ? num.toFixed(2) : num.toLocaleString());
+}
+// A prize or price, in the tournament's own currency.
+function money(n, currency){
+  return currency==='gold' ? Number(n||0).toLocaleString()+' 🟡' : '$'+Number(n||0).toFixed(2);
+}
 function chip(n){
+  if(document.body.classList.contains('in-game')) return tableChip(n);
   const num = Number(n) || 0;
   if(_mode==='gold') return num.toLocaleString() + ' 🟡';
   // Show cents only when needed
@@ -9910,7 +9940,7 @@ function showView(id){
     if(id==='v-login') setTimeout(_startAuthCanvas, 100);
     else { _authCanvasActive = false; if(_authAnimId){ cancelAnimationFrame(_authAnimId); _authAnimId=null; } }
     if(id==='vl') setTimeout(()=>positionModeSlider(), 30);
-    if(id==='vg'){ closeChat(); setTimeout(()=>{ placeSeats(); }, 150);
+    if(id==='vg'){ closeChat(); setTimeout(()=>{ placeSeats(); _drawSeatCards(); if(_backendActive && _lastTableState && _lastTableState.id===_connectedTableId){ syncTableState(_lastTableState); if(HOLE[0]?.r) renderHole(); } }, 150);
       document.getElementById('yhole').style.opacity='0';
       document.getElementById('action-corner').style.display='none';
       document.getElementById('action-buttons').style.display='none';
@@ -9961,7 +9991,7 @@ function placeSeats(){
       </div>
       <div class="sname">${escHtml(s.name)}</div>
       <div class="sstack" style="color:${s.folded?'var(--txd)':'var(--gold)'}">
-        ${_mode==='gold' ? s.stack.toLocaleString()+'🟡' : '$'+s.stack.toLocaleString()}
+        ${tableChip(s.stack)}
       </div>`;
     wrap.appendChild(el);
 
@@ -10153,7 +10183,7 @@ function updateSeats(){
     const sstack=el.querySelector('.sstack');
     if(sstack){
       sstack.style.color=s.folded?'var(--txd)':'var(--gold)';
-      let stackText = _mode==='gold' ? s.stack.toLocaleString()+'🟡' : '$'+s.stack.toLocaleString();
+      let stackText = tableChip(s.stack);
       // In tournament mode, append "· NBB" so players can see pressure at a glance.
       if (_sngMode && BB_AMT > 0 && s.stack > 0) {
         const bbCount = Math.floor(s.stack / BB_AMT);
@@ -10823,6 +10853,9 @@ async function refreshLobbyFromBackend() {
     const data = await res.json();
     if (!data.tables) return;
     // Update each tier's table fill based on real player counts
+    _sngCounts = {};
+    (data.sngs||[]).forEach(g => { _sngCounts[g.sngId+'|'+g.currency] = g.registered; });
+    renderSNGList();
     const TIERS = getTiers();
     let totalPlayers = 0;
     data.tables.forEach(bt => {
@@ -11141,8 +11174,8 @@ function openMTT(id){
     +'</div>';
 
   const canReg=!regd&&(t.status==='upcoming'||t.status==='late'||t.status==='registering');
-  const canUnreg = regd && t.status !== 'running' && t.status !== 'finished';
-  const canRejoin = regd && t.status === 'running'; // running tournament with active registration → rejoin
+  const canUnreg = regd && t.status === 'upcoming';
+  const canRejoin = regd && t.playing && (t.status === 'running' || t.status === 'late');
   const btnHtml=canReg
     ?'<button class="btn btn-gold" style="width:100%;padding:14px;font-size:11px;letter-spacing:2px" onclick="registerForMTT(\''+t.id+'\')">Register — '+sym+t.buyin.toLocaleString()+suffix+'</button>'
     :canUnreg
@@ -11245,7 +11278,7 @@ function confirmUnregisterMTT(id){
 function goLobby(){
   // If leaving a table mid-session, return remaining stack to balance
   const you = SEATS.find(s=>s.you);
-  if(document.getElementById('vg')?.classList.contains('active') && you && you.stack > 0){
+  if(document.getElementById('vg')?.classList.contains('active') && you && you.stack > 0 && !SEATS._server){
     addBal(you.stack);
     TXNS.unshift({icon:'🪑',label:'Left Table — Chips Returned',table:'',amt:+you.stack,ts:'Just now'});
     you.stack = 0;
@@ -11272,12 +11305,17 @@ function goLobbyFromTable(){
 
 // Leave Table (GGPoker-style): if you're mid-hand and still in it, request a
 // deferred leave so you finish the hand first. Otherwise leave immediately.
-function leaveTableAndCashOut(){
-  if (!_connectedTableId) { showView('vl'); return; }
+async function leaveTableAndCashOut(){
+  if (!_connectedTableId) {
+    if (_leftTourn) { _leftTourn = null; _hideReturnBanner(); }
+    showView('vl'); return;
+  }
+  if (_tourn && !await _ask('Leave the tournament table?', 'You keep your seat, but every hand will be folded until you come back. Your buy-in is not refunded.', 'Leave', 'Stay')) return;
+  if (!_connectedTableId) return; // it ended while you were deciding
   // Ask server: it decides immediate vs pending. Server will emit
   // 'leavePending' if deferred, or the usual chipsReturned + tableState if
   // it leaves you right away.
-  socket.emit('requestLeave', { tableId: _connectedTableId });
+  socket.emit(_tourn ? 'leaveTable' : 'requestLeave', { tableId: _connectedTableId });
 }
 
 var _leavingPending = false;
@@ -11308,6 +11346,7 @@ function cancelLeave(){
 }
 
 function returnToTable(){
+  if (_leftTourn && !_connectedTableId) { socket.emit('rejoinTournament', { tournId: _leftTourn.tournId }); return; }
   if (!_connectedTableId || !_backendActive) {
     // Seat already gone (leave completed, session ended). Just clear the banner.
     _hideReturnBanner();
@@ -11326,7 +11365,7 @@ function _showReturnBanner(){
     banner = document.createElement('div');
     banner.id = 'return-banner';
     banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:500;background:linear-gradient(90deg,#1a0b2e,#2a1045);border-bottom:1px solid rgba(201,168,76,.4);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-family:Montserrat,sans-serif';
-    const tname = _buyinTable || 'the table';
+    const tname = escHtml((_leftTourn||_tourn)?.name || _tableName());
     banner.innerHTML = '<div style="display:flex;align-items:center;gap:12px">'
       + '<div style="width:8px;height:8px;border-radius:50%;background:#FFB800;animation:pulse 1s infinite"></div>'
       + '<span style="font-size:11px;letter-spacing:1px;color:#fff">You are still seated at <b style="color:#FFB800" id="return-table-name">' + tname + '</b></span>'
@@ -11340,7 +11379,9 @@ function _showReturnBanner(){
   }
   banner.style.display = 'flex';
   const tn = document.getElementById('return-table-name');
-  if (tn) tn.textContent = _buyinTable || 'the table';
+  if (tn) tn.textContent = (_leftTourn||_tourn)?.name || _tableName();
+  const leaveBtn = banner.querySelector('button'); // you have already left: just hide the bar
+  if (leaveBtn) leaveBtn.style.display = _leftTourn ? 'none' : '';
 }
 
 function _hideReturnBanner(){
@@ -11600,9 +11641,9 @@ function collectActiveGames(){
     const isGoldTable = _connectedTableId.endsWith('-g');
     const stakes = tier ? (isGoldTable ? (tier.sb + '/' + tier.bb + ' 🟡') : ('$' + tier.sb + '/$' + tier.bb)) : '';
     items.push({
-      kind: 'cash',
+      kind: _tourn ? 'mtt' : 'cash',
       id: _connectedTableId,
-      name: tier?.tables?.[0]?.name || _buyinTable || 'Cash table',
+      name: _tourn ? _tourn.name : (tier?.tables?.[0]?.name || _buyinTable || 'Cash table'),
       sub:  stakes,
       go:   () => { showView('vg'); if (typeof returnToTable === 'function') returnToTable(); },
     });
@@ -11620,7 +11661,7 @@ function collectActiveGames(){
   if (typeof MTTS !== 'undefined' && typeof _mttRegistered !== 'undefined') {
     (MTTS || []).forEach(m => {
       if (!_mttRegistered[m.id]) return;
-      if (m._serverStatus !== 'running') return;
+      if (m._serverStatus !== 'running' || !m.playing || m.id === _tourn?.tournId) return;
       items.push({
         kind: 'mtt',
         id: m.id,
@@ -11628,7 +11669,6 @@ function collectActiveGames(){
         sub: 'Tournament · running',
         go:   () => {
           if (typeof socket !== 'undefined') socket.emit('rejoinTournament', { tournId: m.id });
-          if (typeof showView === 'function') showView('vg');
         },
       });
     });
@@ -12980,6 +13020,7 @@ function _switchTable(tableId){
   if(!_tables[tableId]) return;
   _activeTableId = tableId;
   _connectedTableId = tableId;
+  _lastTableState = null;
   _mySocketSeat = _tables[tableId].mySocketSeat;
   // Re-sync UI with this table's state
   if(_tables[tableId].state) syncTableState(_tables[tableId].state);
@@ -13012,12 +13053,13 @@ function _addTableTab(tableId, name){
   tab.onmouseenter=()=>{ if(!tab.classList.contains('active')) tab.style.color='rgba(255,255,255,0.8)'; };
   tab.onmouseleave=()=>{ if(!tab.classList.contains('active')) tab.style.color='rgba(255,255,255,0.5)'; };
   bar.appendChild(tab);
+  bar.style.display = bar.children.length > 1 ? 'flex' : 'none'; // one table needs no tabs
 }
 
 function _removeTableTab(tableId){
   document.querySelector(`.mt-tab[data-tid="${tableId}"]`)?.remove();
   const bar=document.getElementById('mt-tab-bar');
-  if(bar && !bar.children.length) bar.remove();
+  if(bar) bar.style.display = bar.children.length > 1 ? 'flex' : 'none';
 }
 
 function openSecondTable(){
@@ -13463,7 +13505,7 @@ async function renderHistPanel(){
           <div style="font-size:11px;color:var(--tx);font-weight:600">${h.hand||'Fold win'}</div>
           <div style="font-size:9px;color:var(--txd)">${h.table||''} · ${h.time||''}</div>
         </div>
-        <div style="font-size:13px;font-weight:700;color:${col}">${profit>0?'+':''}\$${Math.abs(profit).toFixed(2)}</div>
+        <div style="font-size:13px;font-weight:700;color:${col}">${profit>0?'+':profit<0?'−':''}${h.tourn?Math.abs(profit).toLocaleString()+' chips':'$'+Math.abs(profit).toFixed(2)}</div>
       </div>`;
     }).join('');
     return;
@@ -13909,21 +13951,7 @@ function _getBrowserFingerprint() {
 function backendAction(action, amount) {
   if (!_connectedTableId || !_backendActive) return;
   const signals = _getAndResetSignals();
-  if (_sngMode && _activeSNGTournId) {
-    // SNG mode: use sngAction which also checks eliminations
-    socket.emit('sngAction', {
-      sngId:  _activeSNGTournId,
-      action,
-      amount: amount || 0,
-    });
-  } else {
-    socket.emit('playerAction', {
-      tableId: _connectedTableId,
-      action,
-      amount: amount || 0,
-      signals,
-    });
-  }
+  socket.emit('playerAction', { tableId: _connectedTableId, action, amount: amount || 0, signals });
   console.log(`[Socket] action: ${action}`, amount || '');
 }
 
@@ -13991,10 +14019,19 @@ socket.on('leavePending', ({ tableId }) => {
   _leavingPending = true;
   _showLeavingBanner();
 });
-socket.on('leaveConfirmed', () => {
+socket.on('leaveConfirmed', ({ tableId, movedTo } = {}) => {
+  if (tableId && _connectedTableId && tableId !== _connectedTableId) return; // an old table
+  if (_tourn) {
+    // You keep your tournament seat and are folded until you come back.
+    const t = _tourn;
+    _exitTournament();
+    if (movedTo) showToast('This tournament is now open in another window');
+    else { _leftTourn = t; _showReturnBanner(); }
+  }
+  if (_rejoinAfterLeave) socket.emit('rejoinTournament', { tournId: _rejoinAfterLeave });
   _leavingPending = false;
   _hideLeavingBanner();
-  _hideReturnBanner();
+  if (!_leftTourn) _hideReturnBanner();
   // Server has already freed the seat + returned chips. Clean up local state.
   _connectedTableId = null;
   _mySocketSeat     = null;
@@ -14005,7 +14042,7 @@ socket.on('leaveConfirmed', () => {
   // Only navigate if we're not already in the lobby (avoids the vl→vl flash
   // when leaving from the lobby via the return banner's Leave Table button).
   const inLobby = document.getElementById('vl')?.classList.contains('active');
-  if (!inLobby) showView('vl');
+  if (!inLobby && !_rejoinAfterLeave) showView('vl');
   if (typeof renderLeaderboard === 'function') setTimeout(renderLeaderboard, 200);
 });
 socket.on('leaveCancelled', () => {
@@ -14032,6 +14069,10 @@ socket.on('sitOutCancelled', () => {
 });
 
 socket.on('joinedTable', ({ tableId, seat }) => {
+  // Tournament seats: the start message that follows decides what to show.
+  if (String(tableId).includes('_table')) { _tournSeats[tableId] = seat; return; }
+  _tourn = null; _sngMode = false; _activeTableId = tableId; _lastTableState = null;
+  document.body.classList.remove('in-tourn');
   _mySocketSeat     = seat;
   _backendActive    = true;
   _connectedTableId = tableId;
@@ -14098,11 +14139,12 @@ function _updateTableTabIndicator(tableId, state) {
 
 // Hand result — show winner toast and update stacks
 socket.on('handResult', (result) => {
+  if (!_backendActive || (result?.tableId && result.tableId !== _connectedTableId)) return; // not the table on screen
   const myName = localStorage.getItem('rf_username') || 'HighRoller';
   // Real notification on win/loss
   if(result && myName){
     if(result.winner===myName){
-      addNotif('game','🏆','gold','You won <b>$'+Number(result.amount||0).toFixed(2)+'</b> with '+escHtml(result.hand||'best hand'));
+      addNotif('game','🏆','gold','You won <b>'+tableChip(result.amount)+'</b> with '+escHtml(result.hand||'best hand'));
     } else if(result.reason!=='others folded'){
       const meSeat = result.showCards?.find(s=>s.name===myName);
       if(meSeat) addNotif('game','🃏','green','Showdown — <b>'+escHtml(result.winner)+'</b> wins with '+escHtml(result.hand));
@@ -14122,23 +14164,24 @@ socket.on('handResult', (result) => {
     addLog('Rake: $'+result.rake.toFixed(2),'');
   }
   console.log('[Socket] handResult:', result);
-  const amt = typeof result.amount === 'number' ? result.amount.toFixed(2) : result.amount;
+  const amt = tableChip(result.amount);
+  const wasTourn = _sngMode; // tournament chips never belong in money totals
   // Store in real hand history
   // `net` is what each player won or lost. You aren't in it if you sat the hand out.
   const played = !result.net || myName in result.net;
   const myNet  = result.net ? (result.net[myName]||0) : (result.winner===myName ? +result.amount : 0);
   const isWin  = myNet > 0;
   const now    = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  if (played) HIST.unshift({ table: _buyinTable + ' · Hand #' + (HIST.length+1), hand: result.hand||'', profit: myNet, time: now });
+  if (played) HIST.unshift({ table: _tableName() + ' · Hand #' + (HIST.length+1), hand: result.hand||'', profit: myNet, time: now, tourn: wasTourn });
   if (HIST.length > 50) HIST.pop();
-  if (played) TXNS.unshift({ icon: isWin?'🏆':'💸', label: isWin?'Hand Win':'Hand Lost', table: _buyinTable||'Table', amt: myNet, ts: 'Just now' });
+  if (played && !wasTourn) TXNS.unshift({ icon: isWin?'🏆':'💸', label: isWin?'Hand Win':'Hand Lost', table: _buyinTable||'Table', amt: myNet, ts: 'Just now' });
   if (TXNS.length > 50) TXNS.pop();
   // Update hands played stat
   if (played) _playerHands++;
   const statEl = document.getElementById('stat-hands-played');
   if (statEl) statEl.textContent = _playerHands.toLocaleString();
   // Add to recent pots feed
-  _recentPots.unshift({ winner: result.winner, hand: result.hand||'', table: _buyinTable||'Table', amt: Number(result.amount)||0 });
+  if (!wasTourn) _recentPots.unshift({ winner: result.winner, hand: result.hand||'', table: _buyinTable||'Table', amt: Number(result.amount)||0 });
   if (_recentPots.length > 5) _recentPots.pop();
   // If all-in runout, show board first
   if (result.board && result.board.length === 5) {
@@ -14155,7 +14198,7 @@ socket.on('handResult', (result) => {
   flyBetsIntoPot(() => {
     // Now that chips have collected, show the actual pot amount
     const potElFly = document.getElementById('pot-val-text');
-    if (potElFly) potElFly.textContent = '$' + _pot.toFixed(2);
+    if (potElFly) potElFly.textContent = tableChip(_pot);
     renderPotChips();
 
     // Step 2: Fly pot to winner seat
@@ -14169,13 +14212,13 @@ socket.on('handResult', (result) => {
           // Step 4: Highlight winner cards and show toast
           setTimeout(() => {
             if (result.winner) highlightWinner(result.winner);
-            showToast('🏆 ' + result.winner + ' wins $' + amt + (result.hand ? ' — ' + result.hand : ''));
+            showToast('🏆 ' + result.winner + ' wins ' + amt + (result.hand ? ' — ' + result.hand : ''));
             setTimeout(() => { window._winnerAnimating = false; }, 2500);
           }, 350);
         });
       } else {
         // No seat found — just show toast
-        showToast('🏆 ' + result.winner + ' wins $' + amt + (result.hand ? ' — ' + result.hand : ''));
+        showToast('🏆 ' + result.winner + ' wins ' + amt + (result.hand ? ' — ' + result.hand : ''));
         window._winnerAnimating = false;
       }
     }, 400);
@@ -14184,11 +14227,12 @@ socket.on('handResult', (result) => {
   // Bust check — if our stack is now 0, show rebuy prompt after animation
   setTimeout(() => {
     const meSeat = SEATS.find(s => s.you);
-    if (meSeat && meSeat.stack === 0 && _backendActive) {
+    if (meSeat && meSeat.stack === 0 && _backendActive && !wasTourn && !_sngMode) {
       showBustModal();
     }
   }, 2500);
 
+  if (wasTourn) return;
   // Update leaderboard
   const lEntry = LEADERS.find(l => l.name === result.winner);
   if (lEntry) { lEntry.net += Number(result.amount)||0; }
@@ -14199,8 +14243,100 @@ socket.on('handResult', (result) => {
 });
 
 // ── SNG socket events ─────────────────────────────────────────────
+var _tourn = null;          // { tournId, tableId, name, currency, isSNG } while playing one
+var _tournSeats = {};       // tableId → seat number, sent just before the start message
+var _leftTourn = null;      // a tournament you walked away from but are still in
+var _rejoinAfterLeave = null;
+var _tournLeftAt = 0;
+var _lastTableState = null;
+
+function _tableName(){ return _tourn ? _tourn.name : (_lastTableState?.name || _buyinTable || 'Table'); }
+function _setTableHeader(state){
+  const title=document.querySelector('.gtitle'), stakes=document.getElementById('g-stakes');
+  if(title) title.textContent=_tableName();
+  if(stakes && state) stakes.textContent = _tourn
+    ? `Blinds ${state.sb.toLocaleString()}/${state.bb.toLocaleString()}` + (state.ante ? ` · Ante ${state.ante.toLocaleString()}` : '')
+    : `${tableChip(state.sb)}/${tableChip(state.bb)} No Limit Hold'em`;
+}
+function _clearHole(){ HOLE.forEach(c=>{ c.r=''; c.s=''; c.red=false; }); renderHole(); _drawSeatCards(); }
+
+function _enterTournament(d){
+  if(_connectedTableId && _connectedTableId!==d.tableId) _removeTableTab(_connectedTableId);
+  document.getElementById('sng-reg-modal')?.remove();
+  document.getElementById('bust-modal').style.display='none';
+  _hideReturnBanner();
+  _tourn={ tournId:d.tournId, tableId:d.tableId, name:d.name||'Tournament', currency:d.currency||'royal', isSNG:!!d.isSNG };
+  _leftTourn=null;
+  _sngMode=true; _backendActive=true;
+  _activeSNGTournId=d.tournId; _activeSNGTableId=d.tableId; _connectedTableId=d.tableId;
+  _mySocketSeat = d.seat ?? _tournSeats[d.tableId] ?? 0;
+  _lastTableState=null;
+  if(d.state?.blinds){ SB_AMT=d.state.blinds.sb; BB_AMT=d.state.blinds.bb; ANTE_AMT=d.state.blinds.ante||0; }
+  document.body.classList.add('in-tourn');
+  _clearHole();
+  _registerTournamentTable(d.tournId, d.tableId, _mySocketSeat);
+  startSessionClock();
+  if(!document.getElementById('vg')?.classList.contains('active')) showView('vg');
+}
+function _exitTournament(){
+  if(_tourn) _removeTableTab(_tourn.tableId);
+  if(_tourn) _tournLeftAt=Date.now();
+  _tourn=null; _sngMode=false; _backendActive=false;
+  _connectedTableId=null; _activeTableId=null; _activeSNGTournId=null; _activeSNGTableId=null; _mySocketSeat=null;
+  _tournReentryOffered=false;
+  document.body.classList.remove('in-tourn');
+  document.getElementById('tourn-lb-panel')?.remove();
+  document.getElementById('bust-modal').style.display='none';
+  _showBreak(null);
+  _hideRabbitButton();
+  _hideReturnBanner();
+  if(typeof stopSessionClock==='function') stopSessionClock();
+}
+// A tournament is starting. If you're busy at another table, ask first.
+function _tournReady(d){
+  if(_backendActive && _connectedTableId && _connectedTableId!==d.tableId){
+    _pendingMTTReady=d;
+    _showMTTReadyBanner({ name:d.name||'Tournament' });
+    return;
+  }
+  _enterTournament(d);
+  showToast('🏆 '+(d.name||'Tournament')+' started! Good luck');
+}
+let _breakTick=null;
+function _showBreak(until){
+  clearInterval(_breakTick);
+  document.getElementById('tourn-break')?.remove();
+  if(!until) return;
+  const el=document.createElement('div');
+  el.id='tourn-break';
+  el.style.cssText='position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:360;background:#0E1520;border:1px solid rgba(201,168,76,.35);border-radius:6px;padding:12px 22px;font-family:Montserrat,sans-serif;font-size:12px;color:var(--gold)';
+  document.body.appendChild(el);
+  const draw=()=>{ const s=Math.max(0,Math.ceil((until-Date.now())/1000)); el.textContent='☕ On a break — back in '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  draw(); _breakTick=setInterval(draw,1000);
+}
+// Yes/no question. Resolves true only on yes.
+function _ask(title, text, yes, no){
+  return new Promise(resolve=>{
+    const o=document.createElement('div');
+    o.className='ask-box';
+    o.style.cssText='position:fixed;inset:0;z-index:850;background:rgba(6,10,15,.9);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Montserrat,sans-serif';
+    o.innerHTML='<div style="background:#0E1520;border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:28px;max-width:360px;width:100%;text-align:center">'
+      +'<div style="font-family:\'Cormorant Garamond\',serif;font-size:22px;font-weight:600;color:var(--gold);margin-bottom:8px">'+escHtml(title)+'</div>'
+      +'<div style="font-size:12px;color:var(--txd);margin-bottom:20px;line-height:1.6">'+escHtml(text)+'</div>'
+      +'<div style="display:flex;gap:8px"><button class="btn btn-ghost ask-no" style="flex:1;padding:12px">'+escHtml(no)+'</button><button class="btn btn-gold ask-yes" style="flex:1;padding:12px">'+escHtml(yes)+'</button></div></div>';
+    document.body.appendChild(o);
+    const done=v=>{ o.remove(); resolve(v); };
+    o.querySelector('.ask-no').onclick=()=>done(false);
+    o.querySelector('.ask-yes').onclick=()=>done(true);
+  });
+}
+
 socket.on('sngRegistered', ({ tournId, registered, max }) => {
   _activeSNGTournId = tournId;
+  const regBtn=document.getElementById('sng-reg-btn');
+  if(regBtn) regBtn.textContent='REGISTERED ✓';
+  const regModal=document.getElementById('sng-reg-modal');
+  if(regModal) regModal.dataset.joined='1';
   showToast(`Registered! ${registered}/${max} players`);
   // sngLobbyUpdate with player names follows immediately — it handles the dots
 });
@@ -14236,23 +14372,13 @@ socket.on('sngStarting', ({ tournId, state }) => {
 });
 
 // Server confirms SNG table is ready — join it
-socket.on('sngTableReady', ({ tournId, tableId, state }) => {
-  _activeSNGTournId = tournId;
-  _activeSNGTableId = tableId;
-  _sngMode = true;
-  _connectedTableId = tableId;
-  _backendActive = true;
-  showToast('SNG started! Good luck 🍀');
-  showView('vg');
-  // Show tournament blind info
-  if(state?.blinds) addNotif('game','🏆','gold','SNG started — Blinds '+state.blinds.sb+'/'+state.blinds.bb);
-});
+socket.on('sngTableReady', _tournReady);
 
 socket.on('tournBlindUp', ({ tournId, level, sb, bb, ante }) => {
-  const anteLabel = ante ? ' (ante '+ante+')' : '';
-  showToast('⬆ Blinds up: '+sb+'/'+bb+anteLabel);
-  addNotif('game','⬆','gold','Blind level '+(level+1)+' — '+sb+'/'+bb+anteLabel);
-  BB_AMT=bb; SB_AMT=sb; ANTE_AMT=ante||0;
+  if (_tourn?.tournId !== tournId) return;
+  const label = sb.toLocaleString()+'/'+bb.toLocaleString()+(ante ? ' (ante '+ante.toLocaleString()+')' : '');
+  showToast('⬆ Blinds go up next hand: '+label);
+  addNotif('game','⬆','gold','Blind level '+(level+1)+' — '+label);
 });
 
 // ── MTT: server-driven registration lifecycle ───────────────────────────
@@ -14281,7 +14407,7 @@ socket.on('tournUnregistered', ({ tournId, balance, currency }) => {
 // Ensure this tournament table appears as a tab and is tracked for multi-tabling.
 function _registerTournamentTable(tournId, tableId, seat) {
   const t = MTTS.find(m => m.id === tournId);
-  const name = (t?.name || 'Tournament').slice(0, 14);
+  const name = (_tourn?.name || t?.name || 'Tournament').slice(0, 14);
   if (!_tables[tableId]) {
     _tables[tableId] = { state: null, myCards: [], mySocketSeat: seat, active: true, name };
   } else {
@@ -14296,33 +14422,17 @@ function _registerTournamentTable(tournId, tableId, seat) {
   if (tab) tab.classList.add('active');
 }
 
-socket.on('tournStarted', ({ tournId, tableId, state }) => {
-  const t = MTTS.find(m => m.id === tournId);
+socket.on('tournStarted', (d) => {
+  const t = MTTS.find(m => m.id === d.tournId);
   if (t) t._serverStatus = 'running';
-  // Reuse the pending-MTT banner if the player is at a cash table;
-  // otherwise redirect immediately to the tournament table.
-  const atCashTable = document.body.classList.contains('in-game') && !_sngMode && _connectedTableId;
-  if (atCashTable) {
-    _pendingMTTReady = tournId;
-    _showMTTReadyBanner(t || { name: 'Tournament' });
-  } else {
-    _connectedTableId = tableId;
-    _backendActive = true;
-    _activeSNGTournId = tournId;
-    _activeSNGTableId = tableId;
-    _sngMode = true;
-    showToast('🏆 Tournament started! Good luck');
-    showView('vg');
-    // Multi-tabling: register this tournament table.
-    const mySeat = state?.seats?.findIndex?.(s => s.socketId === socket.id) ?? 0;
-    _registerTournamentTable(tournId, tableId, mySeat);
-  }
+  _tournReady({ ...d, name: d.name || t?.name });
 });
 
 // Phase 2B state — break, bubble, and leaderboard tracking
 let _tournBreakUntil = null;
 let _tournLeaderboard = [];
 let _tournReentryOffered = false;
+let _reentering = false; // waiting for the server to accept a re-entry
 let _lastTournState = null;
 
 // Compact live leaderboard rendered as a floating panel while in tournament game view.
@@ -14357,14 +14467,14 @@ function _renderTournLeaderboard(state){
 
 // Scheduled break + resume banners
 socket.on('tournBreak', ({ tournId, breakUntil, breakMins }) => {
-  _tournBreakUntil = breakUntil;
-  showToast('☕ Break: ' + breakMins + ' minutes');
+  if (_tourn?.tournId !== tournId) return;
+  _showBreak(breakUntil);
   addNotif('game','☕','gold','Tournament break: ' + breakMins + ' min');
 });
 socket.on('tournResume', ({ tournId }) => {
-  _tournBreakUntil = null;
+  if (_tourn?.tournId !== tournId) return;
+  _showBreak(null);
   showToast('▶ Back from break');
-  addNotif('game','▶','green','Tournament resumed');
 });
 // Bubble hand-for-hand notification
 socket.on('tournBubbleSync', ({ tournId, tableId, waiting }) => {
@@ -14373,7 +14483,7 @@ socket.on('tournBubbleSync', ({ tournId, tableId, waiting }) => {
 // Successful re-entry confirmation
 socket.on('tournReentered', ({ tournId, reentryCount, balance, currency }) => {
   if (typeof balance === 'number') { _setServerBalances(currency==='gold'?null:balance, currency==='gold'?balance:null); updBal(); }
-  _tournReentryOffered = false;
+  _tournReentryOffered = false; _reentering = false;
   showToast('🔄 Re-entered! (entry #' + (reentryCount + 1) + ')');
   addNotif('game','🔄','gold','Re-entered tournament');
 });
@@ -14398,39 +14508,31 @@ socket.on('achievementsUnlocked', ({ achievements }) => {
 });
 
 // Server auto-restored a tournament seat after this socket reconnected (Phase 3).
-socket.on('tournReconnected', ({ tournId, tableId, seat, state }) => {
-  _connectedTableId  = tableId;
-  _activeSNGTournId  = tournId;
-  _activeSNGTableId  = tableId;
-  _sngMode           = true;
-  _backendActive     = true;
-  _mySocketSeat      = seat;
-  if (state?.blinds) {
-    SB_AMT = state.blinds.sb;
-    BB_AMT = state.blinds.bb;
-    ANTE_AMT = state.blinds.ante || 0;
-  }
-  const t = MTTS.find(m => m.id === tournId);
-  showToast('🔗 Reconnected to ' + (t?.name || 'tournament'));
-  addNotif('game','🔗','green','Reconnected to tournament ' + (t?.name || tournId));
-  showView('vg');
-  _registerTournamentTable(tournId, tableId, seat);
+socket.on('tournReconnected', (d) => {
+  if (_backendActive && _connectedTableId && !_sngMode && _rejoinAfterLeave !== d.tournId) { _tournReady(d); return; }
+  _rejoinAfterLeave = null;
+  _enterTournament(d);
+  showToast('🔗 Back at ' + d.name);
 });
 
 // Multi-table balancing — server moved us to a new table.
 socket.on('tournTableMove', ({ tournId, fromTableId, toTableId, newSeatIdx, reason }) => {
-  _connectedTableId = toTableId;
-  _activeSNGTableId = toTableId;
+  if (!_tourn || _tourn.tournId !== tournId) return;
+  _removeTableTab(fromTableId);
+  delete _tables[fromTableId];
+  _tourn.tableId = _connectedTableId = _activeSNGTableId = toTableId;
   _mySocketSeat = newSeatIdx;
-  const reasonLabel = reason === 'final_table' ? 'Final table!' : reason === 'table_broken' ? 'Your table broke — moved you' : 'Table balancing';
+  _lastTableState = null;
+  _clearHole();
+  _registerTournamentTable(tournId, toTableId, newSeatIdx);
+  const reasonLabel = reason === 'final_table' ? 'Final table!' : reason === 'table_broken' ? 'Your table broke — moved you' : 'Moved to balance the tables';
   showToast('🔀 ' + reasonLabel);
   addNotif('game', '🔀', 'gold', reasonLabel);
 });
 
 // ITM banner when your bust puts you in the money.
-socket.on('tournITM', ({ place, prize }) => {
-  showToast(`💰 In the Money! Finished ${_mttOrdinal(place)} — Won $${Number(prize).toFixed(2)}`);
-  addNotif('game', '💰', 'gold', 'In the Money — ' + _mttOrdinal(place) + ' place, $' + Number(prize).toFixed(2));
+socket.on('tournITM', ({ place, prize, name, currency }) => {
+  addNotif('game', '💰', 'gold', escHtml(name||'Tournament') + ' — ' + _mttOrdinal(place) + ' place, ' + money(prize, currency));
 });
 
 socket.on('tournCancelled', ({ tournId, reason }) => {
@@ -14439,13 +14541,7 @@ socket.on('tournCancelled', ({ tournId, reason }) => {
   addNotif('game','⚠','gold','Tournament cancelled — buy-in refunded' + (reason === 'insufficient_registrations' ? ' (not enough players)' : ''));
   // If the user was playing this tournament, unwind the game view and return to lobby.
   if (_sngMode && _activeSNGTournId === tournId) {
-    _sngMode = false;
-    _backendActive = false;
-    _connectedTableId = null;
-    _activeSNGTournId = null;
-    _activeSNGTableId = null;
-    _mySocketSeat = null;
-    if (typeof stopSessionClock === 'function') stopSessionClock();
+    _exitTournament();
     if (typeof goLobby === 'function') setTimeout(() => goLobby(), 500);
   }
 });
@@ -14456,7 +14552,9 @@ socket.on('tournState', (state) => {
   if (!t) return;
   t.registered = state.registered;
   t._serverStatus = state.status;
-  t.status = _mttMapStatus(state.status);
+  if (state.startTime) t.startTime = state.startTime;
+  t.status = _mttMapStatus(state.status, t);
+  t.playersLeft = state.remaining;
   if (typeof state.prizePool === 'number') t.prizePool = state.prizePool;
   if (Array.isArray(state.prizes)) {
     t.prizes = state.prizes.map(p => ({ place: _mttOrdinal(p.place), pct: p.pct, amount: Number(p.amount || 0) }));
@@ -14474,27 +14572,18 @@ socket.on('tournState', (state) => {
   }
 });
 
-socket.on('sngEliminated', ({ place, prize, remainingPlayers }) => {
-  showToast('You finished ' + place + (['st','nd','rd'][place-1]||'th') + (prize ? ' — Won $'+prize.toFixed(2) : '') + '!');
-  // Check re-entry eligibility from cached tournament state.
-  const tournId = _activeSNGTournId;
-  const t = MTTS.find(m => m.id === tournId);
-  const canReenter = t && (t._serverStatus === 'running')
-    && ((_lastTournState?.reentriesAllowed ?? 0) > 0)
-    && (t.startTime + (_lastTournState?.lateRegMins ?? 60) * 60000 > Date.now());
+socket.on('sngEliminated', ({ tournId, place, prize, name, currency, canReenter }) => {
+  if (_leftTourn?.tournId === tournId) { _leftTourn = null; _hideReturnBanner(); }
+  showToast('You finished ' + _mttOrdinal(place) + (prize ? ' and won ' + money(prize, currency) : '') + (name ? ' in ' + name : ''));
+  if (_tourn?.tournId !== tournId) return; // knocked out while away from the table
+  const t = MTTS.find(m => m.id === tournId) || { name, buyin: 0, currency };
   if (canReenter && !_tournReentryOffered) {
     _tournReentryOffered = true;
     _showReentryPrompt(tournId, t);
     return; // don't return to lobby yet — let user decide
   }
-  _sngMode = false;
-  _backendActive = false;
-  _connectedTableId = null;
-  _mySocketSeat = null;
-  const lbPanel = document.getElementById('tourn-lb-panel');
-  if (lbPanel) lbPanel.remove();
-  if (typeof stopSessionClock === 'function') stopSessionClock();
-  setTimeout(() => goLobby(), 3000);
+  _exitTournament();
+  setTimeout(() => { if (!_backendActive) goLobby(); }, 3000);
 });
 
 // Prompt the user with a re-entry modal after bust (if allowed by tournament rules).
@@ -14507,43 +14596,44 @@ function _showReentryPrompt(tournId, t){
       '<div style="background:#0E1520;border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:32px;max-width:360px;width:100%;text-align:center">'
     + '<div style="font-size:36px;margin-bottom:8px">🔄</div>'
     + '<div style="font-family:\'Cormorant Garamond\',serif;font-size:22px;font-weight:600;color:var(--gold);margin-bottom:6px">Busted — Re-enter?</div>'
-    + '<div style="font-size:12px;color:var(--txd);margin-bottom:20px;line-height:1.5">Take another shot at ' + escHtml(t?.name || 'the tournament') + ' for $' + buyIn.toFixed(2) + '.</div>'
+    + '<div style="font-size:12px;color:var(--txd);margin-bottom:20px;line-height:1.5">Take another shot at ' + escHtml(t?.name || 'the tournament') + ' for ' + money(buyIn, t?.currency) + '.</div>'
     + '<div style="display:flex;gap:8px">'
     +   '<button id="reenter-no"  class="btn btn-ghost" style="flex:1;padding:12px;font-size:10px;letter-spacing:2px">No thanks</button>'
     +   '<button id="reenter-yes" class="btn btn-gold"  style="flex:1;padding:12px;font-size:10px;letter-spacing:2px">Re-enter</button>'
     + '</div>'
     + '</div>';
   document.body.appendChild(overlay);
-  document.getElementById('reenter-no').onclick = () => {
-    overlay.remove();
-    _tournReentryOffered = false;
-    _sngMode = false;
-    _backendActive = false;
-    _connectedTableId = null;
-    _mySocketSeat = null;
-    goLobby();
-  };
+  document.getElementById('reenter-no').onclick = () => { overlay.remove(); _exitTournament(); goLobby(); };
   document.getElementById('reenter-yes').onclick = () => {
     overlay.remove();
+    _reentering = true;
     socket.emit('tournReenter', { tournId, playerName: localStorage.getItem('rf_username') || 'sam' });
   };
 }
 
-socket.on('sngResult', ({ results, myResult }) => {
+socket.on('sngResult', ({ tournId, name, currency, results }) => {
+  // The full table is for whoever was there at the end; earlier finishers get a note.
+  const there = _tourn?.tournId === tournId || Date.now() - _tournLeftAt < 4000;
+  if (_tourn?.tournId === tournId) _exitTournament();
+  if (!there || _backendActive) {
+    addNotif('game','🏆','gold', escHtml(results[0]?.name||'') + ' won ' + escHtml(name||'the tournament'));
+    return;
+  }
   // Show results overlay
   const overlay = document.createElement('div');
+  overlay.id = 'tourn-results';
   overlay.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(6,10,15,.97);display:flex;align-items:center;justify-content:center;padding:20px';
   overlay.innerHTML = `
-    <div style="background:#0E1520;border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:32px;max-width:380px;width:100%;text-align:center">
+    <div style="background:#0E1520;border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:32px;max-width:380px;width:100%;max-height:86vh;overflow-y:auto;text-align:center">
       <div style="font-size:32px;margin-bottom:8px">🏆</div>
-      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold);margin-bottom:20px">SNG Results</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold);margin-bottom:20px">${escHtml(name||'Tournament')} — Results</div>
       ${results.map((r,i) => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)">
           <span style="font-size:18px">${['🥇','🥈','🥉'][i]||'  '}</span>
           <span style="font-weight:600;${r.name===getMyName()?'color:var(--gold)':''}">${escHtml(r.name)}${r.name===getMyName()?' (You)':''}</span>
-          <span style="color:var(--grn);font-family:'Cormorant Garamond',serif;font-size:18px">${r.prize ? '$'+r.prize.toFixed(2) : '—'}</span>
+          <span style="color:var(--grn);font-family:'Cormorant Garamond',serif;font-size:18px">${r.prize ? money(r.prize, currency) : '—'}</span>
         </div>`).join('')}
-      <button onclick="this.closest('div[style]').remove();_sngMode=false;goLobby();" 
+      <button onclick="document.getElementById('tourn-results').remove();goLobby();" 
         style="margin-top:20px;background:linear-gradient(135deg,#B8942E,#FFB800);border:none;border-radius:4px;color:#000;font-weight:700;font-size:11px;letter-spacing:2px;padding:12px 32px;cursor:pointer;width:100%">
         RETURN TO LOBBY
       </button>
@@ -14552,20 +14642,26 @@ socket.on('sngResult', ({ results, myResult }) => {
 });
 
 // Your hole cards from server
-socket.on('dealCards', ({ cards, tableId: dealTableId }) => {
+socket.on('dealCards', ({ cards, tableId: dealTableId, resumed }) => {
   // Store cards for the correct table
   const tid = dealTableId || _connectedTableId;
   if(tid && _tables[tid]) _tables[tid].myCards = cards;
   // Only show if this is active table
-  if(tid && tid !== (_activeTableId||_connectedTableId)) return;
+  if(tid && tid !== _connectedTableId) return;
   console.log('[Socket] dealCards:', cards);
   if (!cards || cards.length < 2) return;
+  if (resumed) { // back mid-hand: keep the board as it is
+    cards.forEach((c,i)=>{ HOLE[i] = { r:c.r, s:c.s, red:c.red, win:false, kicker:false }; });
+    renderHole();
+    return;
+  }
   // Clear board and deal new hole cards
   // Small delay so any winner animation has time to finish
   const _dealCards = () => {
+    _hideRabbitButton(); // last hand's offer is over
     // Reset pot display to $0 at start of new hand
     const potEl2 = document.getElementById('pot-val-text');
-    if (potEl2) potEl2.textContent = '$0';
+    if (potEl2) potEl2.textContent = tableChip(0);
     _pot = 0;
     renderPotChips();
     ALL_COMM.forEach(c => { c.r=''; c.s=''; c.red=false; c.win=false; c.kicker=false; });
@@ -14658,6 +14754,9 @@ socket.on('error', ({ message }) => {
   console.warn('[Socket] error:', message);
   // Don't show toast for "Not your turn" — happens during demo mode overlap
   if (message !== 'Not your turn') showToast(`⚠ ${message}`);
+  if (_reentering) { _reentering = false; _exitTournament(); goLobby(); }
+  const regBtn=document.getElementById('sng-reg-btn');
+  if (regBtn && regBtn.textContent==='REGISTERING…') { regBtn.textContent='REGISTER'; regBtn.disabled=false; regBtn.style.opacity='1'; }
   // If join was rejected before confirmation, cancel pending buy-in (no deduction)
   if (_pendingBuyinAmt > 0 && !_backendActive) {
     _pendingBuyinAmt = 0;
@@ -14694,6 +14793,9 @@ socket.on('connect', () => {
 // ══ SYNC BACKEND → UI ═════════════════════════════════════════════════
 function syncTableState(state) {
   if (!state || !state.seats || !state.seats.length) return;
+  SEATS._server = true; // these are real seats, not the practice table
+  _lastTableState = state;
+  _setTableHeader(state);
 
   // Track phase changes for pot display and animation timing
   const prevPhase = SEATS._phase || null;
@@ -14729,6 +14831,10 @@ function syncTableState(state) {
     avatarUrl: i === 0 ? (window._myAvatarDataUrl || null) : null,
   }));
 
+  // A new hand we may not be part of: clear last hand's cards.
+  const newHand = state.phase==='preflop' && prevPhase && prevPhase!=='preflop';
+  if (newHand && newSeats[0]?.you && newSeats[0].folded && !newSeats[0].bet) HOLE.forEach(c=>{ c.r=''; c.s=''; });
+  if (newHand) setTimeout(_drawSeatCards, 60);
   // Rebuild if seat count or names changed
   const seatsChanged = newSeats.length !== SEATS.length ||
     newSeats.some((s, i) => s.name !== SEATS[i]?.name);
@@ -14737,11 +14843,13 @@ function syncTableState(state) {
     document.querySelectorAll('.felt-bet').forEach(e => e.remove());
     SEATS.length = 0;
     newSeats.forEach(s => SEATS.push(s));
+    SEATS._phase = state.phase;
     _invalidateRimCache(); // clear cached seat positions when players change
     placeSeats();
     // After placeSeats renders, position cards and show bet chips
     setTimeout(() => {
       positionYHole();
+      _drawSeatCards();
       newSeats.forEach((s, i) => {
         if (s.bet > 0 && !s.folded) showBetChips(i, s.bet);
       });
@@ -14764,7 +14872,7 @@ function syncTableState(state) {
       flyBetsIntoPot(() => {
         // Show pot after chips collected
         const potElPhase = document.getElementById('pot-val-text');
-        if (potElPhase) potElPhase.textContent = '$' + _pot.toFixed(2);
+        if (potElPhase) potElPhase.textContent = tableChip(_pot);
         renderPotChips();
         updateSeats();
       });
@@ -14817,7 +14925,7 @@ function syncTableState(state) {
     // Check if local player is busted
     const myBustSeat = SEATS.find(s => s.you);
     const bustModal = document.getElementById('bust-modal');
-    if (myBustSeat && myBustSeat.stack === 0 && _backendActive &&
+    if (myBustSeat && myBustSeat.stack === 0 && _backendActive && !_sngMode &&
         bustModal && bustModal.style.display === 'none') {
       setTimeout(() => showBustModal(), 1500);
     }
@@ -14844,7 +14952,7 @@ function syncTableState(state) {
   const potEl = document.getElementById('pot-val-text');
   if (potEl) {
     if (state.phase === 'waiting' || state.phase === 'starting') {
-      potEl.textContent = '$0';
+      potEl.textContent = tableChip(0);
       // Clear any stale pot chip graphics between hands.
       renderPotChips();
     } else if (_pot > 0) {
@@ -15235,12 +15343,20 @@ function _showRabbitButton() {
     btn = document.createElement('button');
     btn.id = 'rabbit-btn';
     btn.onclick = doRabbitHunt;
-    btn.style.cssText = 'position:fixed;bottom:100px;right:20px;z-index:400;background:rgba(8,8,14,0.9);border:1px solid rgba(201,168,76,0.3);color:var(--gold);padding:8px 14px;border-radius:4px;font-size:9px;letter-spacing:1.5px;cursor:pointer;font-family:Montserrat,sans-serif';
+    btn.style.cssText = 'position:fixed;bottom:200px;right:20px;z-index:400;background:rgba(8,8,14,0.9);border:1px solid rgba(201,168,76,0.3);color:var(--gold);padding:8px 14px;border-radius:4px;font-size:9px;letter-spacing:1.5px;cursor:pointer;font-family:Montserrat,sans-serif';
     btn.textContent = '🐇 RABBIT HUNT';
     document.body.appendChild(btn);
   }
   btn.style.display = 'block';
-  setTimeout(() => { if(btn) btn.style.display='none'; _rabbitAvailable=false; }, 15000);
+  clearTimeout(_rabbitTimer);
+  _rabbitTimer = setTimeout(_hideRabbitButton, 15000);
+}
+var _rabbitTimer = null;
+function _hideRabbitButton() {
+  clearTimeout(_rabbitTimer);
+  _rabbitAvailable = false;
+  const btn = document.getElementById('rabbit-btn');
+  if (btn) btn.style.display = 'none';
 }
 
 // ══════════════════════════════════════════════════════════════════════════
