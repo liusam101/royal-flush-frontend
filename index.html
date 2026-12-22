@@ -9940,7 +9940,7 @@ function showView(id){
     if(id==='v-login') setTimeout(_startAuthCanvas, 100);
     else { _authCanvasActive = false; if(_authAnimId){ cancelAnimationFrame(_authAnimId); _authAnimId=null; } }
     if(id==='vl') setTimeout(()=>positionModeSlider(), 30);
-    if(id==='vg'){ closeChat(); setTimeout(()=>{ placeSeats(); _drawSeatCards(); if(_backendActive && _lastTableState && _lastTableState.id===_connectedTableId){ syncTableState(_lastTableState); if(HOLE[0]?.r) renderHole(); } }, 150);
+    if(id==='vg'){ _hideReturnBanner(); closeChat(); setTimeout(()=>{ placeSeats(); _drawSeatCards(); if(_backendActive && _lastTableState && _lastTableState.id===_connectedTableId){ syncTableState(_lastTableState); if(HOLE[0]?.r) renderHole(); } }, 150);
       document.getElementById('yhole').style.opacity='0';
       document.getElementById('action-corner').style.display='none';
       document.getElementById('action-buttons').style.display='none';
